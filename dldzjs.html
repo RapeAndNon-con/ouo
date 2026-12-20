@@ -1,0 +1,2611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>电力电子技术-期末复习（中南大学）</title>
+<style>
+:root{
+  --bg:#f4f6f9; --card:#ffffff; --line:#e5e7eb; --text:#1f2937; --muted:#6b7280;
+  --brand:#1d4ed8; --brand2:#2563eb;
+  --c-常考:#dc2626; --c-次常考:#f59e0b; --c-了解:#9ca3af;
+  --edge-derive:#3b82f6; --edge-special:#10b981; --edge-cond:#f59e0b;
+  --edge-dual:#8b5cf6; --edge-joint:#ef4444;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+/* ===== 顶栏 ===== */
+#topbar{position:fixed;top:0;left:0;right:0;height:56px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 14px;z-index:50;box-shadow:0 1px 3px rgba(0,0,0,.06);flex-wrap:nowrap;overflow-x:auto}
+#topbar .brand{white-space:nowrap;font-weight:700;font-size:15px;color:var(--brand)}
+#topbar .brand .sub{font-weight:400;font-size:12px;color:var(--muted);margin-left:6px}
+.ctl{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#search{width:180px;min-width:120px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;outline:none}
+#search:focus{border-color:var(--brand2)}
+select,#viewbtn,#resetbtn,#printbtn{padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:#fff;cursor:pointer;outline:none}
+#viewbtn.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+#resetbtn,#printbtn{background:#fff}
+#legend{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);white-space:nowrap}
+#legend .li{display:inline-flex;align-items:center;gap:4px}
+#legend .dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+#counter{font-size:12px;color:var(--muted);white-space:nowrap}
+/* ===== 画布 ===== */
+#stage{position:fixed;top:56px;left:0;right:0;bottom:0}
+#graph{width:100%;height:100%;display:block;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#graph.dragging{cursor:grabbing}
+/* ===== 提示 ===== */
+#hint{position:fixed;left:14px;bottom:14px;font-size:12px;color:var(--muted);background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:8px;padding:6px 10px;z-index:40}
+/* ===== 详情面板 ===== */
+#panel{position:fixed;top:56px;right:0;bottom:0;width:560px;max-width:92vw;background:var(--card);border-left:1px solid var(--line);box-shadow:-6px 0 18px rgba(0,0,0,.12);transform:translateX(105%);transition:transform .25s ease;z-index:60;display:flex;flex-direction:column}
+#panel.open{transform:translateX(0)}
+#panel-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+#panel-head h2{font-size:16px}
+#panel-close{border:none;background:#f3f4f6;width:30px;height:30px;border-radius:8px;font-size:16px;cursor:pointer}
+#panel-body{flex:1;overflow-y:auto;padding:16px 18px 60px}
+/* 内容样式 */
+.sec{margin-bottom:16px}
+.sec h3{font-size:13px;color:var(--brand);margin-bottom:8px;border-left:3px solid var(--brand);padding-left:8px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.badge{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);background:#f9fafb}
+.badge.imp-常考{background:#fef2f2;border-color:#fecaca;color:var(--c-常考)}
+.badge.imp-次常考{background:#fffbeb;border-color:#fde68a;color:#b45309}
+.badge.imp-了解{background:#f9fafb;border-color:#e5e7eb;color:var(--c-了解)}
+.stars{color:#f59e0b;font-size:12px}
+.formula{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:6px 0;overflow-x:auto}
+.formula .flabel{font-size:11px;color:var(--muted);display:block;margin-bottom:2px}
+table.sym{width:100%;border-collapse:collapse;font-size:12px}
+table.sym th,table.sym td{border:1px solid var(--line);padding:4px 8px;text-align:left}
+table.sym th{background:#f9fafb;color:var(--muted);font-weight:500}
+ul.list{list-style:none;padding-left:0}
+ul.list li{padding:3px 0 3px 18px;position:relative;font-size:13px;line-height:1.6}
+ul.list li::before{content:"";position:absolute;left:2px;top:10px;width:6px;height:6px;border-radius:2px;background:var(--brand2);opacity:.5}
+.pit li::before{background:var(--c-常考)}
+.mne{background:#fefce8;border:1px solid #fde68a;border-radius:10px;padding:8px 12px;font-size:13px}
+.exbox{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#fff}
+.exbox .ex-title{font-weight:600;font-size:13px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.exbox .ex-q{font-size:13px;line-height:1.7;margin-bottom:8px}
+.step{padding:6px 0 6px 10px;font-size:13px;line-height:1.7;border-left:2px solid #dbeafe;margin:4px 0}
+.step .why{color:var(--muted);font-size:12px}
+.step .use{display:inline-block;font-size:11px;color:var(--brand);cursor:pointer;text-decoration:underline;margin-left:4px}
+button.ansbtn{margin-top:8px;padding:6px 12px;border:1px solid var(--brand);background:#eff6ff;color:var(--brand);border-radius:8px;cursor:pointer;font-size:13px}
+.solution{display:none;margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.solution.show{display:block}
+.master-row{display:flex;align-items:center;gap:8px;margin:4px 0 10px}
+.master-row label{font-size:13px;cursor:pointer;user-select:none}
+a.jump{color:var(--brand);text-decoration:underline;cursor:pointer}
+/* 连线类型色 */
+.etyp{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
+@media print{
+  body{overflow:visible}
+  #topbar,#stage,#hint,#panel-head .noprint{display:none!important}
+  #panel{position:static;transform:none;width:100%;max-width:100%;border:none;box-shadow:none}
+  #panel-body{overflow:visible;padding:0}
+}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<div id="topbar">
+  <div class="brand">电力电子技术<span class="sub">中南大学期末复习 · 公式知识网络</span></div>
+  <div class="ctl">
+    <input id="search" type="text" placeholder="搜索名称/符号/章节…">
+  </div>
+  <div class="ctl">
+    <select id="chapFilter"><option value="all">全部章节</option></select>
+  </div>
+  <div class="ctl">
+    <select id="impFilter">
+      <option value="all">全部重要度</option>
+      <option value="常考">常考</option>
+      <option value="次常考">次常考</option>
+      <option value="了解">了解</option>
+    </select>
+  </div>
+  <div class="ctl">
+    <button id="viewbtn" class="active" onclick="APP.toggleView()">力导向视图</button>
+  </div>
+  <div class="ctl">
+    <button id="resetbtn" onclick="APP.resetMaster()">重置已掌握</button>
+    <button id="printbtn" onclick="window.print()">打印</button>
+  </div>
+  <div id="legend"></div>
+  <div id="counter"></div>
+</div>
+<div id="stage"><canvas id="graph"></canvas></div>
+<div id="hint">拖动节点 · 滚轮缩放 · 拖空白平移 · 点击节点/连线看详情 · Esc 关闭面板</div>
+<div id="panel">
+  <div id="panel-head"><h2 id="panel-title">详情</h2><button id="panel-close" onclick="APP.closePanel()">×</button></div>
+  <div id="panel-body"></div>
+</div>
+
+<script>
+/* ===================================================================
+ *  内容与渲染分离：以下 DATA 为全部知识点数据（节点/连线/例题）。
+ *  增删公式只需改 DATA，无需改动渲染代码。
+ * ===================================================================*/
+const DATA = {
+subject: "电力电子技术",
+school: "中南大学",
+chapters: [
+  {id:"ch1", name:"第一章 绪论"},
+  {id:"ch2", name:"第二章 功率半导体器件"},
+  {id:"ch3", name:"第三章 相控整流电路"},
+  {id:"ch4", name:"第四章 非隔离型直流变换器"},
+  {id:"ch5", name:"第五章 隔离型直流变换器"},
+  {id:"ch6", name:"第六章 DC-AC逆变器"},
+  {id:"ch7", name:"第七章 交流交流变流电路"},
+  {id:"ch8", name:"第八章 缓冲电路"},
+  {id:"ch9", name:"第九章 控制电路"}
+],
+edgeTypes: {
+  "推导/变形":"#3b82f6",
+  "特例/推广":"#10b981",
+  "条件补充":"#f59e0b",
+  "对偶/对照":"#8b5cf6",
+  "联立使用":"#ef4444"
+},
+importanceLevels: ["常考","次常考","了解"],
+chapterColor: {
+  "ch1":"#0ea5e9","ch2":"#14b8a6","ch3":"#6366f1","ch4":"#22c55e","ch5":"#f97316",
+  "ch6":"#e11d48","ch7":"#7c3aed","ch8":"#0d9488","ch9":"#a855f7"
+},
+nodes: [
+{
+id:"n01", name:"电力电子技术的定义", chapter:"ch1", importance:"常考", kind:"概念",
+questionType:["选择","简答"],
+formulas:[],
+symbols:[],
+conditions:["电力电子技术是电力技术、电子技术和控制技术的交叉学科（William E Newell定义）。","核心是用功率半导体器件对电能进行变换。"],
+intuition:["电力技术管“电能的输送”，关键设备是电机、变压器、开关，实现发电、输电、配电、用电。","电子技术管“电信号的传递”，关键设备是晶体管、集成电路。","电力电子技术把两者结合，用“弱电（控制信号）去控制强电（大功率电能）”，实现电能的高效变换。"],
+pitfalls:["变换对象是“电能”（电压、电流、频率、波形），不是“电信号”。","电力电子技术诞生的标志是1957年美国通用电气公司研制出第一只晶闸管。"],
+mnemonic:"电力电子 = 电力 + 电子 + 控制；用功率半导体器件变换电能。",
+exampleA:{
+ diff:"★",
+ question:"简述电力电子技术的定义，并说明其诞生的标志。",
+ steps:[
+  {t:"定义", r:"电力电子技术就是利用功率半导体器件对电能进行高效变换的技术，包括对电压、电流、频率和波形等的变换，以满足各种不同用电设备的需求。"},
+  {t:"诞生标志", r:"1957年美国通用电气公司研制出第一只晶闸管，标志着电力电子技术的诞生。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"为什么说电力电子技术是“电力技术、电子技术和控制技术”的交叉？",
+ solution:[
+  {t:"解析", r:"电力技术解决“电能的输送”，电子技术解决“电信号的传递”，控制技术提供调节手段；电力电子技术用控制技术指挥电子器件（功率半导体器件）去变换和输送电能，是三者的结合。"}
+ ]
+}
+},
+{
+id:"n02", name:"电力电子变换器的分类", chapter:"ch1", importance:"常考", kind:"概念",
+questionType:["选择","简答","填空"],
+formulas:[],
+symbols:[],
+conditions:["按输入/输出电能形式分为四类：DC-DC、DC-AC、AC-DC、AC-AC。","直流变换器(DC-DC)：将一种直流电转换成另一种或多种直流电。","逆变器(DC-AC)：将直流电变为交流电，又称直交变换器。","整流器(AC-DC)：将交流电转为直流电，又称交直变换器。","交交变频器(AC-AC)：将一种频率的交流电直接转换成另一种频率或可变频率的交流电。"],
+intuition:["把“直流、交流”当作两个端点，输入→输出就是四种组合：直-直、直-交、交-直、交-交。","整流器把交流“整平”成直流；逆变器反着来，把直流“翻”成交流。","交交变频器是“交流直接变交流”，中间没有直流环节。"],
+pitfalls:["逆变器是DC-AC（直变交），整流器是AC-DC（交变直），别记反。","交交变频器是直接变频，没有中间直流环节。"],
+mnemonic:"输入输出四组合：DD、DA、AD、AA。",
+exampleA:{
+ diff:"★",
+ question:"将直流电变为交流电、将交流电变为直流电的变换器分别叫什么？",
+ steps:[
+  {t:"直变交", r:"逆变器（DC-AC Inverter），又称直交变换器。"},
+  {t:"交变直", r:"整流器（AC-DC Rectifier），又称交直变换器。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"交交变频器与交直交变频器（含中间直流环节）的根本区别是什么？",
+ solution:[
+  {t:"区别", r:"交交变频器是“直接变频”，将一种频率交流电直接变成另一种频率交流电，没有中间直流环节；交直交变频器先把交流整流成直流，再逆变成交流，有中间直流环节。"}
+ ]
+}
+},
+{
+id:"n03", name:"电力电子系统的组成", chapter:"ch1", importance:"次常考", kind:"概念",
+questionType:["选择","简答","填空"],
+formulas:[],
+symbols:[],
+conditions:["电力电子变换器一般由控制电路、驱动电路和以电力电子器件为核心的主电路组成一个系统。","设计要求：通过控制开关器件，保证输出电压或电流稳定，达到一定稳压或稳流精度，实现电能变换。"],
+intuition:["主电路是“力”，负责大功率电能变换；控制电路是“脑”，负责算出该怎么开、怎么关；驱动电路是“手”，把弱控制信号变成能驱动开关器件的强信号。","三者缺一不可：没有主电路没力，没有控制电路没脑子，没有驱动电路手够不到。"],
+pitfalls:["“主电路—控制电路—驱动电路”三者名称与功能对应要分清。","主电路的核心是电力电子器件（功率半导体器件）。"],
+mnemonic:"主电路出力、控制电路动脑、驱动电路动手。",
+exampleA:{
+ diff:"★",
+ question:"简述电力电子变换器系统的组成及各部分作用。",
+ steps:[
+  {t:"组成", r:"由控制电路、驱动电路和以电力电子器件为核心的主电路组成。"},
+  {t:"作用", r:"控制电路产生控制信号；驱动电路放大信号驱动开关器件；主电路完成电能的变换。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"电力电子变换器的设计目标是什么？",
+ solution:[
+  {t:"目标", r:"通过控制变换器中开关器件，保证输出电压或电流稳定，达到一定稳压或稳流精度，实现电能变换要求。"}
+ ]
+}
+},
+{
+id:"n04", name:"功率半导体器件的分类", chapter:"ch2", importance:"常考", kind:"概念",
+questionType:["选择","简答","填空"],
+formulas:[],
+symbols:[],
+conditions:["按可控性：不可控（功率二极管）、半控型（晶闸管及其派生）、全控型（BJT、MOSFET、IGBT）。","按驱动信号：电压驱动型（MOSFET、IGBT）、电流驱动型（BJT）。","按载流子导电：单极型（MOSFET）、双极型（晶闸管、BJT、IGBT）。"],
+intuition:["“可控性”看能不能自己关断：二极管只能通不能关（不可控），晶闸管能开不能自己关（半控），BJT/MOSFET/IGBT开关都能控制（全控）。","“驱动信号”看用什么触发：电压驱动（栅极电压）还是电流驱动（基极电流）。","“单极/双极”看参与导电的是只有一种载流子（电子）还是空穴电子都有。"],
+pitfalls:["晶闸管是半控型（能开不能关），BJT/MOSFET/IGBT是全控型。","MOSFET是单极型电压驱动，BJT是双极型电流驱动，IGBT是双极型电压驱动。"],
+mnemonic:"二极管不可控、晶闸管半控、BJT/MOSFET/IGBT全控；MOSFET单极电压驱动，BJT双极电流驱动。",
+exampleA:{
+ diff:"★",
+ question:"按可控性、驱动信号、导电载流子三种方式，分别对功率半导体器件分类。",
+ steps:[
+  {t:"可控性", r:"不可控（功率二极管）、半控型（晶闸管）、全控型（BJT、MOSFET、IGBT）。"},
+  {t:"驱动信号", r:"电压驱动型（MOSFET、IGBT）、电流驱动型（BJT）。"},
+  {t:"载流子", r:"单极型（MOSFET）、双极型（晶闸管、BJT、IGBT）。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"为什么晶闸管属于“半控型”器件？",
+ solution:[
+  {t:"原因", r:"晶闸管只能通过门极控制其开通（触发导通），一旦导通门极即失去控制，无法通过门极使其关断（只能使阳极电流减小到维持电流以下），故称半控型器件。"}
+ ]
+}
+},
+{
+id:"n05", name:"功率二极管与反向恢复", chapter:"ch2", importance:"次常考", kind:"概念",
+questionType:["选择","简答"],
+formulas:[
+ {label:"反向恢复时间", tex:"t_{rr}=t_d+t_f"}
+],
+symbols:[
+ {sym:"U_{th}", name:"门坎电压", unit:"V", range:"约1V"},
+ {sym:"I_s", name:"反向饱和电流", unit:"A", range:"微小恒定漏电流"},
+ {sym:"U_B", name:"击穿电压", unit:"V", range:"超过后反向电流剧增"},
+ {sym:"t_{rr}", name:"反向恢复时间", unit:"s", range:"快恢复二极管50ns~5μs"}
+],
+conditions:["功率二极管由一个面积较大的PN结、两端引线和封装组成，用于整流、续流和电压箝位。","额定电压URRM按电路中二极管电压应力的1.5倍选取。","快恢复二极管trr<5μs，肖特基二极管反向恢复时间很短（10~40ns）但电压定额低。"],
+intuition:["PN结像单向门：正向（加正压）门开、电阻小导通；反向（加反压）门关、电阻大截止。","正向导通时结电容存了电荷，突然加反压时电荷不能马上消失，二极管不能立即关断，出现“反向恢复”。","反向恢复会造成电压电流交叠，产生反向恢复损耗。"],
+pitfalls:["额定电压URRM不是击穿电压UB本身，是按电压应力1.5倍选取。","快恢复/肖特基二极管用于高频，普通二极管只用于低频（1kHz以下）。"],
+mnemonic:"PN结单向导电；反向恢复因结电容存电荷。",
+exampleA:{
+ diff:"★",
+ question:"什么是功率二极管的反向恢复？为什么会产生反向恢复损耗？",
+ steps:[
+  {t:"定义", r:"正向导通的二极管突然加反压时，不能立即关断，需经一段时间才恢复反向阻断能力，此过程称为反向恢复。"},
+  {t:"损耗原因", r:"反向恢复期间电压与电流存在交叠区，产生较大的反向恢复损耗。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"快恢复二极管与普通二极管在反向恢复时间上的区别及适用场合？",
+ solution:[
+  {t:"区别", r:"普通二极管反向恢复时间大于5μs，只适用于低频（1kHz以下）；快恢复二极管trr=50ns~5μs，适用于高频整流/斩波和逆变。"}
+ ]
+}
+},
+{
+id:"n06", name:"晶闸管的导通与关断条件", chapter:"ch2", importance:"常考", kind:"概念",
+questionType:["选择","判断","简答"],
+formulas:[],
+symbols:[
+ {sym:"u_{AK}", name:"阳极-阴极电压", unit:"V", range:"导通需uAK>0"},
+ {sym:"u_{GK}", name:"门极-阴极电压", unit:"V", range:"导通需uGK>0"},
+ {sym:"I_H", name:"维持电流", unit:"A", range:"关断需IA<IH"}
+],
+conditions:["导通条件：uAK>0 且 uGK>0（导通也称触发）。","一旦导通，门极失去控制，可用脉冲信号控制开通。","关断条件：阳极电流IA减小到维持电流IH以下（使uAK减小到零或加反压实现）。","晶闸管只能控制开通、无法控制关断，属半控器件。"],
+intuition:["晶闸管是四层PNPN结构，门极给一个小电流就“点燃”正反馈，管子导通；导通后门极就“撒手不管”了。","要关断它，只能靠外电路把阳极电流压到维持电流以下，门极是关不断的。"],
+pitfalls:["导通需同时满足uAK>0、uGK>0两个条件。","关断条件不是门极加反压，而是阳极电流降到维持电流以下。"],
+mnemonic:"导通：阳极正+门极正；关断：阳极电流小于维持电流。",
+exampleA:{
+ diff:"★",
+ question:"写出晶闸管的导通条件与关断条件。",
+ steps:[
+  {t:"导通条件", r:"阳极-阴极间电压uAK>0，且门极-阴极间电压uGK>0（施加触发信号）。"},
+  {t:"关断条件", r:"阳极电流IA减小到维持电流IH以下（使uAK减小到零或加反压）。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"为什么说晶闸管属于半控器件？",
+ solution:[
+  {t:"原因", r:"晶闸管只能通过门极控制其开通，一旦导通门极即失去控制，无法通过门极使其关断，故称半控器件。"}
+ ]
+}
+},
+{
+id:"n07", name:"晶闸管额定电流的选择", chapter:"ch2", importance:"常考", kind:"公式",
+questionType:["计算","选择","填空"],
+formulas:[
+ {label:"波形系数", tex:"K_f=\\dfrac{I_{rms}}{I_{ave}}"},
+ {label:"额定电流选择（有效值相等原则）", tex:"I_T=(1.5\\sim2)\\dfrac{I_{rms}}{1.57}=(1.5\\sim2)\\dfrac{K_f I_{ave}}{1.57}"},
+ {label:"100A晶闸管允许有效值", tex:"1.57\\times100=157\\ \\text{A}"}
+],
+symbols:[
+ {sym:"K_f", name:"波形系数", unit:"—", range:"有效值/平均值"},
+ {sym:"I_{rms}", name:"电流有效值", unit:"A", range:"—"},
+ {sym:"I_{ave}", name:"电流平均值", unit:"A", range:"—"},
+ {sym:"I_T", name:"额定电流（通态平均电流）", unit:"A", range:"正弦半波平均值"}
+],
+conditions:["晶闸管额定电流（通态平均电流）定义为工频正弦半波电流的平均值。","对任意非正弦波形，按电流有效值相等的原则折合成等效正弦半波平均值。","因晶闸管热容量小、过载能力低，实际选用取1.5~2倍安全裕量。"],
+intuition:["晶闸管发热看有效值，但铭牌标的是“正弦半波平均值”，两者差一个1.57倍（正弦半波Kf=1.57）。","所以选管子时，把实际波形有效值除以1.57，再乘1.5~2倍安全系数，就得到要选的额定电流。"],
+pitfalls:["正弦半波电流的波形系数Kf=Irms/Iave=1.57，别和矩形波（1.414）等混淆。","额定电流是“平均值”，但折算用的是“有效值相等”，两者不能直接相等。"],
+mnemonic:"选管额定电流 = 有效值÷1.57×(1.5~2)。",
+exampleA:{
+ diff:"★★",
+ question:"流经晶闸管的电流为矩形波，幅值100A、导通占空比0.5。求该电流的平均值、有效值和波形系数；若取安全系数2，应选多大额定电流的晶闸管？",
+ steps:[
+  {t:"(1) 平均值", r:"\\(I_{ave}=100\\times0.5=50\\ \\text{A}\\)"},
+  {t:"(2) 有效值", r:"\\(I_{rms}=100\\times\\sqrt{0.5}=70.7\\ \\text{A}\\)"},
+  {t:"(3) 波形系数", r:"\\(K_f=70.7/50=1.414\\)"},
+  {t:"(4) 选额定电流", r:"\\(I_T=2\\times\\dfrac{70.7}{1.57}=90\\ \\text{A}\\)，按标准电流系列取100A。", why:"有效值相等原则并取2倍裕量。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"额定电流为100A的晶闸管，其允许通过的最大电流有效值是多少？",
+ solution:[
+  {t:"计算", r:"\\(I_{rms}=1.57\\times100=157\\ \\text{A}\\)。", why:"正弦半波Kf=1.57，故有效值=1.57×平均值。"}
+ ]
+}
+},
+{
+id:"n08", name:"双极型晶体管（BJT）与二次击穿", chapter:"ch2", importance:"次常考", kind:"概念",
+questionType:["选择","简答"],
+formulas:[],
+symbols:[
+ {sym:"\\beta", name:"电流增益", unit:"—", range:"5~20"}
+],
+conditions:["BJT由三层半导体、两个PN结构成，分NPN型和PNP型。","电流驱动型器件，大功率BJT的β很低（一般在20以下），驱动功率大。","二次击穿是BJT特有的现象，一次击穿是雪崩击穿，二次击穿是永久性损坏。"],
+intuition:["BJT靠基极电流控制集电极电流，是“电流驱动”，所以驱动功率大。","二次击穿是BJT的“死穴”：击穿后电流集中在一点、局部过热，管子永久损坏，必须用安全工作区(SOA)约束并设缓冲电路。"],
+pitfalls:["二次击穿是BJT特有，MOSFET无二次击穿问题。","BJT是电流驱动型（用基极电流），MOSFET/IGBT是电压驱动型。"],
+mnemonic:"BJT电流驱动、β低、有二次击穿。",
+exampleA:{
+ diff:"★",
+ question:"什么是BJT的二次击穿？它有什么危害？",
+ steps:[
+  {t:"定义", r:"二次击穿是BJT特有的现象，一次击穿是雪崩击穿，二次击穿是永久性损坏。"},
+  {t:"危害", r:"二次击穿导致器件永久损坏，故BJT需设安全工作区并仔细设置缓冲电路。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"从驱动方式和二次击穿角度，比较BJT与MOSFET。",
+ solution:[
+  {t:"对比", r:"BJT是电流驱动型器件、驱动功率大、存在二次击穿问题；MOSFET是电压驱动型器件、驱动功率小、无二次击穿问题、开关速度快。"}
+ ]
+}
+},
+{
+id:"n09", name:"功率MOSFET的工作原理与参数", chapter:"ch2", importance:"常考", kind:"概念",
+questionType:["选择","简答"],
+formulas:[],
+symbols:[
+ {sym:"U_T", name:"开启电压", unit:"V", range:"栅源电压大于UT时形成导电沟道"},
+ {sym:"R_{DS(on)}", name:"导通电阻", unit:"Ω", range:"决定导通损耗，正温度系数"},
+ {sym:"U_{(BR)DS}", name:"漏源击穿电压", unit:"V", range:"按电压应力1.5倍选取"}
+],
+conditions:["MOSFET是电压控制型器件、单极型器件，功率MOSFET主要是N沟道增强型。","开启条件：uGS>UT时，栅极下P型半导体反型为N型，形成导电沟道。","导通电阻RDS(on)具有正温度系数，有利于并联均流。","无二次击穿问题，开关速度快。"],
+intuition:["MOSFET像“水龙头”：栅极电压控制沟道（水管）的粗细，栅压越大沟道越宽、电阻越小。","正温度系数意味着管子越热电阻越大、电流自动减小，多管并联时能自动均流，不会“抢电流”烧坏。"],
+pitfalls:["MOSFET是电压驱动（栅极电压），不是电流驱动。","正温度系数是MOSFET的优点（利于并联），别和二极管负温度系数搞混。"],
+mnemonic:"MOSFET电压驱动、单极型、无二次击穿、正温度系数。",
+exampleA:{
+ diff:"★",
+ question:"为什么MOSFET的导通电阻具有正温度系数有利于并联均流？",
+ steps:[
+  {t:"原因", r:"某管电流大→发热→温度升高→导通电阻增大→电流自动减小；反之电流小的管电阻小、电流增大，从而实现多管并联自动均流。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"功率MOSFET开通的条件是什么？",
+ solution:[
+  {t:"条件", r:"栅源电压uGS大于开启电压UT时，栅极下P型半导体表面反型为N型，漏源之间形成导电沟道，MOSFET导通。"}
+ ]
+}
+},
+{
+id:"n10", name:"绝缘栅双极型晶体管（IGBT）", chapter:"ch2", importance:"常考", kind:"概念",
+questionType:["选择","简答"],
+formulas:[],
+symbols:[
+ {sym:"U_{CE(sat)}", name:"饱和压降", unit:"V", range:"一般2~3V"},
+ {sym:"U_{(BR)CEO}", name:"最大开路电压", unit:"V", range:"按电压应力1.5倍选取"}
+],
+conditions:["IGBT = MOSFET（输入、栅极控制）+ BJT（输出、导通压降低），电压驱动型、双极型器件。","饱和压降UCE(sat)一般2~3V，直接决定导通损耗。","关断时出现电流拖尾现象，增大下降时间、造成较大关断损耗。"],
+intuition:["IGBT把MOSFET“好驱动”和BJT“导通压降低”的优点合在一起：栅极像MOSFET一样用电压控制，导通像BJT一样压降低。","电流拖尾：关断时内部PNP晶体管基区存储的电荷只能靠自然复合消失，抽不掉，所以电流“拖个尾巴”才关断。"],
+pitfalls:["IGBT是电压驱动型（栅极电压），但导电是双极型。","电流拖尾是IGBT特有，导致关断损耗较大。"],
+mnemonic:"IGBT=MOSFET的栅 + BJT的管子；压降低、电压驱动、有电流拖尾。",
+exampleA:{
+ diff:"★",
+ question:"说明IGBT在结构和特性上如何结合了MOSFET与BJT的优点。",
+ steps:[
+  {t:"结构", r:"输入侧为MOSFET结构（栅极电压控制、驱动简单），输出侧为PNP晶体管（导通压降低）。"},
+  {t:"优点", r:"兼具MOSFET开关速度快、驱动电流小，和BJT导通压降低的优点。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"什么是IGBT的电流拖尾现象？它有什么影响？",
+ solution:[
+  {t:"原因", r:"IGBT关断时内部PNP晶体管基区载流子高注入，存储电荷无法用外加反向抽流迅速消失，只能靠自然复合消失。"},
+  {t:"影响", r:"出现关断电流拖尾，使下降时间加长，造成较大关断损耗。"}
+ ]
+}
+},
+{
+id:"n11", name:"控制角、导通角与移相范围", chapter:"ch3", importance:"常考", kind:"概念",
+questionType:["选择","填空","简答"],
+formulas:[
+ {label:"单相桥式电阻负载导通角", tex:"\\theta=\\pi-\\alpha"}
+],
+symbols:[
+ {sym:"\\alpha", name:"控制角（触发延迟角）", unit:"°", range:"从承受正向电压到触发导通对应的电角度"},
+ {sym:"\\theta", name:"导通角", unit:"°", range:"一个周期内导通时间对应的电角度"}
+],
+conditions:["控制角α：从晶闸管承受正向电压起到施加触发脉冲使其导通的时间所对应的电角度。","移相：改变触发脉冲出现时刻即改变α，使Ud变化。","移相范围：α使Ud从最大值降到最小值的变化范围。","换流（换相）：从一路晶闸管导通变换为另一路晶闸管导通的过程。"],
+intuition:["控制角α就是“晚开多久才触发”，α越大，电压输出越晚、平均值越小。","导通角θ就是“一个周期里实际通了多长时间”，纯阻负载下α+θ=π。","移相范围决定了Ud能调到什么区间（如单相桥电阻负载180°）。"],
+pitfalls:["控制角是“从承受正向电压算起”，不是从周期起点算。","导通角θ=π−α只对纯阻负载成立，大电感负载电流连续时θ=π。"],
+mnemonic:"α=晚开角，θ=导通角，移相=调α。",
+exampleA:{
+ diff:"★",
+ question:"解释控制角α、导通角θ、移相范围、换流的含义。",
+ steps:[
+  {t:"控制角", r:"从晶闸管承受正向电压起到施加触发脉冲导通所对应的电角度。"},
+  {t:"导通角", r:"晶闸管一个周期内导通时间所对应的电角度。"},
+  {t:"移相范围", r:"改变α使Ud从最大值降到最小值，α的变化范围。"},
+  {t:"换流", r:"从一路晶闸管导通变换为另一路晶闸管导通的过程。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"单相桥式全控整流电路带纯阻性负载，控制角α=30°，求晶闸管导通角。",
+ solution:[
+  {t:"计算", r:"纯阻负载 \\(\\theta=\\pi-\\alpha=180^{\\circ}-30^{\\circ}=150^{\\circ}\\)。"}
+ ]
+}
+},
+{
+id:"n12", name:"单相桥式全控整流电路（电阻负载）", chapter:"ch3", importance:"常考", kind:"公式",
+questionType:["计算","选择","填空"],
+formulas:[
+ {label:"输出整流电压平均值", tex:"U_d=0.9U_2\\dfrac{1+\\cos\\alpha}{2}"},
+ {label:"负载电流平均值", tex:"I_d=\\dfrac{U_d}{R}"},
+ {label:"导通角", tex:"\\theta=\\pi-\\alpha"}
+],
+symbols:[
+ {sym:"U_2", name:"变压器副边电压有效值", unit:"V", range:"—"},
+ {sym:"U_d", name:"输出整流电压平均值", unit:"V", range:"α=0时最大0.9U2"},
+ {sym:"\\alpha", name:"控制角", unit:"°", range:"0~180°，移相范围180°"}
+],
+conditions:["纯阻性负载，负载电流与输出电压同相位。","除α=0外，负载电流均断续；u2过零时晶闸管关断。","晶闸管承受的最大电压为√2U2。"],
+intuition:["电阻负载电流跟着电压走，u2过零电流也过零、晶闸管自然关断，所以θ=π−α。","α越大，导通越少，Ud越小；α=0时Ud=0.9U2最大，α=180°时Ud=0。"],
+pitfalls:["公式是0.9U2(1+cosα)/2，别写成0.9U2cosα（那是大电感负载）。","移相范围180°，不是90°。"],
+mnemonic:"电阻负载 Ud=0.45U2(1+cosα)，移相180°。",
+exampleA:{
+ diff:"★★",
+ question:"单相桥式全控整流电路带电阻负载，U2=100V，α=60°，求输出整流电压平均值Ud。",
+ steps:[
+  {t:"代入", r:"\\(U_d=0.9\\times100\\times\\dfrac{1+\\cos60^{\\circ}}{2}=0.9\\times100\\times\\dfrac{1+0.5}{2}=67.5\\ \\text{V}\\)", why:"电阻负载Ud公式。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"单相桥式全控整流电路带电阻负载，其移相范围是多少？α=0°和α=180°时Ud各为多少？",
+ solution:[
+  {t:"结论", r:"移相范围180°；α=0°时Ud=0.9U2（最大）；α=180°时Ud=0（最小）。"}
+ ]
+}
+},
+{
+id:"n13", name:"单相桥式全控整流电路（大电感负载）", chapter:"ch3", importance:"常考", kind:"公式",
+questionType:["计算","选择","填空"],
+formulas:[
+ {label:"输出整流电压平均值（电流连续）", tex:"U_d=0.9U_2\\cos\\alpha"},
+ {label:"负载电流平均值", tex:"I_d=\\dfrac{U_d}{R}"},
+ {label:"晶闸管电流", tex:"I_{Tave}=\\dfrac{I_d}{2},\\quad I_{Trms}=\\dfrac{I_d}{\\sqrt{2}}"}
+],
+symbols:[
+ {sym:"U_2", name:"变压器副边电压有效值", unit:"V", range:"—"},
+ {sym:"U_d", name:"输出整流电压平均值", unit:"V", range:"α=0时0.9U2，α=90°时0"},
+ {sym:"\\alpha", name:"控制角", unit:"°", range:"0~90°，移相范围90°"}
+],
+conditions:["大电感负载电流连续，晶闸管导通角θ=π。","α>90°时ud波形出现负值，但大电感下电流仍连续（直到α=90°Ud=0）。","电感无穷大时负载电流为一条直线。"],
+intuition:["电感“拉住”电流不让它断，所以电流连续、导通角恒为π，Ud只由cosα决定。","电感大、α小时电流连续；电感小、α大时电流会断续。"],
+pitfalls:["大电感负载公式是0.9U2cosα，移相范围90°（不是180°）。","晶闸管电流有效值Id/√2（导通半个周期），平均值Id/2。"],
+mnemonic:"大电感 Ud=0.9U2cosα，移相90°。",
+exampleA:{
+ diff:"★★",
+ question:"单相桥式全控整流电路带大电感负载，U2=100V，α=30°，求输出整流电压平均值Ud。",
+ steps:[
+  {t:"代入", r:"\\(U_d=0.9\\times100\\times\\cos30^{\\circ}=0.9\\times100\\times0.866=77.9\\ \\text{V}\\)", why:"大电感负载电流连续，Ud=0.9U2cosα。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"单相桥式全控整流电路带大电感负载，其移相范围是多少？",
+ solution:[
+  {t:"结论", r:"电流连续模式下移相范围90°，α=0°时Ud=0.9U2，α=90°时Ud=0。"}
+ ]
+}
+},
+{
+id:"n14", name:"三相半波相控整流电路", chapter:"ch3", importance:"常考", kind:"公式",
+questionType:["计算","选择","填空"],
+formulas:[
+ {label:"大电感负载 / 电阻负载α≤30°", tex:"U_d=1.17U_2\\cos\\alpha"},
+ {label:"电阻负载 30°<α<150°", tex:"U_d=\\dfrac{1.17U_2}{\\sqrt{3}}\\left[1+\\cos(30^{\\circ}+\\alpha)\\right]"},
+ {label:"移相范围", tex:"\\text{电阻负载}150^{\\circ},\\quad \\text{大电感负载}90^{\\circ}"}
+],
+symbols:[
+ {sym:"U_2", name:"变压器副边相电压有效值", unit:"V", range:"—"},
+ {sym:"U_d", name:"输出整流电压平均值", unit:"V", range:"α=0时最大1.17U2"},
+ {sym:"\\alpha", name:"控制角", unit:"°", range:"0~150°"}
+],
+conditions:["共阴极接法，晶闸管导通规律：哪相电压最高则哪相晶闸管导通。","自然换相点为三相相电压正半周波形的交点，电角度30°。","大电感负载晶闸管导通角θ=120°。"],
+intuition:["三个晶闸管轮流“抢最高相电压”导通，每个管导通120°。","α=0时输出电压是三相相电压正半周的包络线，平均值1.17U2。"],
+pitfalls:["系数是1.17（不是0.9也不是2.34）。","自然换相点在30°处（相电压交点），这是α的起点。"],
+mnemonic:"三相半波Ud=1.17U2cosα，自然换相点在30°。",
+exampleA:{
+ diff:"★★",
+ question:"三相半波相控整流电路带大电感负载，U2=100V，α=0°，求输出整流电压平均值。",
+ steps:[
+  {t:"代入", r:"\\(U_d=1.17\\times100\\times\\cos0^{\\circ}=117\\ \\text{V}\\)", why:"大电感负载Ud=1.17U2cosα。"}
+ ]
+},
+exampleB:{
+ diff:"★★",
+ question:"三相半波相控整流电路带电阻负载，U2=100V，α=60°，求输出整流电压平均值。",
+ solution:[
+  {t:"代入", r:"\\(U_d=\\dfrac{1.17\\times100}{\\sqrt{3}}[1+\\cos90^{\\circ}]=\\dfrac{117}{1.732}=67.5\\ \\text{V}\\)", why:"电阻负载30°<α<150°用该式，cos90°=0。"}
+ ]
+}
+},
+{
+id:"n15", name:"三相桥式全控整流电路", chapter:"ch3", importance:"常考", kind:"公式",
+questionType:["计算","选择","填空"],
+formulas:[
+ {label:"大电感负载 / 电阻负载α≤60°", tex:"U_d=2.34U_2\\cos\\alpha"},
+ {label:"电阻负载 60°<α<120°", tex:"U_d=2.34U_2\\left[1+\\cos(60^{\\circ}+\\alpha)\\right]"},
+ {label:"移相范围", tex:"\\text{电阻负载}120^{\\circ},\\quad \\text{大电感负载}90^{\\circ}"}
+],
+symbols:[
+ {sym:"U_2", name:"变压器副边相电压有效值", unit:"V", range:"—"},
+ {sym:"U_d", name:"输出整流电压平均值", unit:"V", range:"α=0时最大2.34U2"}
+],
+conditions:["必须有共阴极组和共阳极组各一个晶闸管同时导通才能形成输出回路。","采用间隔60°的双脉冲触发（或80°~100°宽脉冲）。","每个晶闸管导通120°；输出电压一周期脉动6次（工频下300Hz）。","晶闸管电压应力为线电压峰值√6U2。"],
+intuition:["三相桥由共阴极、共阳极两组三相半波组成，Ud是一组的两倍（2.34=2×1.17）。","输出是线电压（两相电压相减）的正半周包络线，脉动6次。"],
+pitfalls:["系数2.34对应相电压U2；若用线电压U2l则Ud=1.35U2lcosα。","大电感移相90°、电阻移相120°，别混淆。"],
+mnemonic:"三相桥Ud=2.34U2cosα=1.35U2lcosα，双脉冲触发。",
+exampleA:{
+ diff:"★★",
+ question:"三相桥式全控整流电路带大电感负载，U2=100V（相电压），α=0°，求输出整流电压平均值。",
+ steps:[
+  {t:"代入", r:"\\(U_d=2.34\\times100\\times\\cos0^{\\circ}=234\\ \\text{V}\\)", why:"三相桥大电感负载Ud=2.34U2cosα。"}
+ ]
+},
+exampleB:{
+ diff:"★★",
+ question:"三相桥式全控整流电路带电阻负载，U2=100V，α=90°，求输出整流电压平均值。",
+ solution:[
+  {t:"代入", r:"\\(U_d=2.34\\times100\\times[1+\\cos150^{\\circ}]=234\\times(1-0.866)=31.3\\ \\text{V}\\)", why:"电阻负载60°<α<120°用该式。"}
+ ]
+}
+},
+{
+id:"n16", name:"变压器漏抗与换相压降", chapter:"ch3", importance:"次常考", kind:"公式",
+questionType:["计算","选择"],
+formulas:[
+ {label:"换相压降（m相电路）", tex:"\\Delta U_d=\\dfrac{mX_B I_d}{2\\pi}"},
+ {label:"三相桥式（m=6）", tex:"\\Delta U_d=\\dfrac{3X_B I_d}{\\pi}"},
+ {label:"换相重叠角（三相桥）【待核】", tex:"\\cos\\alpha-\\cos(\\alpha+\\gamma)=\\dfrac{2X_B I_d}{\\sqrt{6}\\,U_2}"}
+],
+symbols:[
+ {sym:"X_B", name:"变压器漏抗", unit:"Ω", range:"XB=ωLlk"},
+ {sym:"I_d", name:"负载电流", unit:"A", range:"—"},
+ {sym:"m", name:"相数（波头数）", unit:"—", range:"三相桥m=6"},
+ {sym:"\\gamma", name:"换相重叠角", unit:"°", range:"—"}
+],
+conditions:["变压器漏感阻止电流突变，换相不能瞬间完成。","换相期间输出整流电压是换相两相相电压的平均值。","ΔUd正比于变压器漏抗和负载电流；XB、Id越大γ越大，α越大γ越小。"],
+intuition:["漏感像“缓冲垫”，换相时电流不能突变，两相同时导电一段时间（γ角）。","换相期间输出电压被“拉低”，产生换相压降ΔUd，所以实际Ud=理想Ud−ΔUd。"],
+pitfalls:["换相压降ΔUd是“减量”，考虑漏抗后Ud下降。","三相桥m=6（不是3），ΔUd=3XBId/π。"],
+mnemonic:"漏抗越大、电流越大，换相压降越大。",
+exampleA:{
+ diff:"★★",
+ question:"三相桥式全控整流电路，变压器漏抗XB=0.3Ω，负载电流Id=100A，求换相压降。",
+ steps:[
+  {t:"代入", r:"\\(\\Delta U_d=\\dfrac{3X_BI_d}{\\pi}=\\dfrac{3\\times0.3\\times100}{3.1416}=28.6\\ \\text{V}\\)", why:"三相桥m=6，ΔUd=3XBId/π。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"换相重叠角γ随负载电流Id和控制角α如何变化？",
+ solution:[
+  {t:"结论", r:"当α一定时，Id、XB越大，γ越大；当Id、XB不变时，α越大，γ越小。"}
+ ]
+}
+},
+{
+id:"n17", name:"有源逆变的条件与最小逆变角", chapter:"ch3", importance:"常考", kind:"概念/公式",
+questionType:["选择","简答","填空"],
+formulas:[
+ {label:"逆变角", tex:"\\beta=\\pi-\\alpha"},
+ {label:"最小逆变角", tex:"\\beta_{min}=\\gamma+\\delta+\\mu"}
+],
+symbols:[
+ {sym:"\\beta", name:"逆变角", unit:"°", range:"0~90°"},
+ {sym:"\\gamma", name:"换相重叠角", unit:"°", range:"—"},
+ {sym:"\\delta", name:"晶闸管关断时间折合电角度", unit:"°", range:"—"},
+ {sym:"\\mu", name:"安全裕量角", unit:"°", range:"—"}
+],
+conditions:["有源逆变：将直流电转换成交流电后返送回交流电网（“源”指交流电网）。","内部条件：π/2<α<π（即β<90°）。","外部条件：电机电势ED反极性且ED>ud（|ED|>|ud|）。","桥式半控整流或带续流二极管的电路不可能实现有源逆变。","最小逆变角βmin=γ+δ+μ，正常运行时β>γ。"],
+intuition:["有源逆变就是让整流器“倒着工作”，把直流电机的能量送回电网。","两个条件缺一不可：内部要把α推到90°以上（输出负压），外部要有反极性的电机电势且比ud大，电流才能反向流回电网。","若β太小（<γ）会换相失败，造成“逆变颠覆”（短路），所以要留最小逆变角。"],
+pitfalls:["外部条件是ED反极性且ED>ud，二者缺一不可。","βmin=γ+δ+μ，正常运行需β>γ。"],
+mnemonic:"内部π/2<α<π，外部ED反极性且ED>ud；βmin=γ+δ+μ。",
+exampleA:{
+ diff:"★",
+ question:"写出有源逆变的两个条件。",
+ steps:[
+  {t:"内部条件", r:"π/2<α<π（逆变角β<90°），使电路输出负压。"},
+  {t:"外部条件", r:"电机电势ED反极性，且ED>ud（|ED|>|ud|），维持电流方向不变。"}
+ ]
+},
+exampleB:{
+ diff:"★★",
+ question:"为什么桥式半控整流电路或带续流二极管的电路不能实现有源逆变？",
+ solution:[
+  {t:"原因", r:"这些电路输出整流电压不可能为负（ud≥0），无法满足逆变所需的“输出负压”内部条件，故不能实现有源逆变。"}
+ ]
+}
+},
+{
+id:"n18", name:"单相桥式半控整流电路与失控现象", chapter:"ch3", importance:"次常考", kind:"概念/公式",
+questionType:["选择","简答","填空"],
+formulas:[
+ {label:"输出整流电压平均值（电阻负载/带续流二极管）", tex:"U_d=0.9U_2\\dfrac{1+\\cos\\alpha}{2}"}
+],
+symbols:[
+ {sym:"U_2", name:"变压器副边电压有效值", unit:"V", range:"—"},
+ {sym:"U_d", name:"输出整流电压平均值", unit:"V", range:"—"}
+],
+conditions:["单相桥式半控整流电路将一对晶闸管换成一对二极管，晶闸管触发导通、二极管自然换相导通。","电阻负载时工作情况与全控桥相同，计算公式相同。","大电感负载时可能出现一只晶闸管持续导通、两只二极管轮流导通的“失控现象”。","防止失控：在负载两端并接续流二极管DFW。"],
+intuition:["半控比全控便宜（少一半可控元件），但大电感下会“失控”：晶闸管关不断、二极管轮流续流，输出变成半波。","加续流二极管后，u2过零变负时电感电流改走DFW，晶闸管阳极电流降到零而关断，消除失控。"],
+pitfalls:["半控整流Ud不可能出现负值，所以不能有源逆变。","带续流二极管后半控电路的续流二极管工作频率是晶闸管和整流管的2倍。"],
+mnemonic:"半控便宜但大电感会失控，加续流二极管防失控。",
+exampleA:{
+ diff:"★★",
+ question:"单相桥式半控整流电路带电阻负载，U2=100V，α=60°，求输出整流电压平均值。",
+ steps:[
+  {t:"代入", r:"\\(U_d=0.9\\times100\\times\\dfrac{1+\\cos60^{\\circ}}{2}=67.5\\ \\text{V}\\)", why:"半控电阻负载与全控桥电阻负载公式相同。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"单相桥式半控整流电路大电感负载时为什么会出现失控现象？如何防止？",
+ solution:[
+  {t:"原因", r:"关机或α突增时，一只晶闸管持续导通、两只二极管轮流续流，电路失去控制，输出变为单相半波电压，晶闸管过热损坏。"},
+  {t:"防止", r:"在负载两端并接续流二极管DFW，使晶闸管阳极电流在u2过零时降到零而恢复阻断。"}
+ ]
+}
+},
+{
+id:"n19", name:"电感伏秒平衡原理", chapter:"ch4", importance:"常考", kind:"定理",
+questionType:["计算","简答","填空"],
+formulas:[
+ {label:"伏秒平衡", tex:"\\int_0^{T_s} u_L\\,dt=0"},
+ {label:"电感电流增长量=减小量", tex:"\\Delta I_{L(+)}=\\Delta I_{L(-)}"},
+ {label:"以Buck为例", tex:"(U_{in}-U_o)T_{on}=U_o T_{off}"}
+],
+symbols:[
+ {sym:"u_L", name:"电感电压", unit:"V", range:"—"},
+ {sym:"T_s", name:"开关周期", unit:"s", range:"Ts=Ton+Toff"},
+ {sym:"T_{on},T_{off}", name:"导通、关断时间", unit:"s", range:"—"},
+ {sym:"\\Delta I_L", name:"电感电流脉动量", unit:"A", range:"—"}
+],
+conditions:["稳态工作时，电感两端电压在一个开关周期内平均值为零（伏秒面积平衡）。","等效地，电感电流在导通期间的增长量等于关断期间的减小量。","这是推导所有直流变换器电压比的核心工具。"],
+intuition:["电感“记仇”——稳态时它不能一直储能或一直放能，一个周期里储能和放能必须打平，所以电压对时间积分（伏秒积）为零。","用它把“导通时电感电压×Ton”和“关断时电感电压×Toff”联立，就能解出Uo与Uin、Dy的关系。"],
+pitfalls:["伏秒平衡是“电压×时间”相等，不是“电流×时间”（那是安秒平衡，用于电容）。","只对稳态成立，暂态（刚上电）不成立。"],
+mnemonic:"电感伏秒平衡、电容安秒平衡。",
+exampleA:{
+ diff:"★★",
+ question:"用伏秒平衡原理推导Buck变换器（CCM）的电压比Uo=DyUin。",
+ steps:[
+  {t:"(1) 导通期间", r:"Q导通，电感电压 \\(u_L=U_{in}-U_o\\)，持续Ton，伏秒积 \\((U_{in}-U_o)T_{on}\\)。"},
+  {t:"(2) 关断期间", r:"Q关断，电感电压 \\(u_L=-U_o\\)，持续Toff，伏秒积 \\(-U_o T_{off}\\)。"},
+  {t:"(3) 伏秒平衡", r:"\\((U_{in}-U_o)T_{on}=U_o T_{off}\\)，解得 \\(U_o=\\dfrac{T_{on}}{T_s}U_{in}=D_y U_{in}\\)。", why:"Dy=Ton/Ts。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"伏秒平衡和安秒平衡分别适用于什么元件？",
+ solution:[
+  {t:"结论", r:"伏秒平衡适用于电感（稳态时电感电压平均值为零）；安秒平衡适用于电容（稳态时电容电流平均值为零）。"}
+ ]
+}
+},
+{
+id:"n20", name:"Buck（降压）变换器", chapter:"ch4", importance:"常考", kind:"公式",
+questionType:["计算","选择","填空"],
+formulas:[
+ {label:"输出电压与输入电压（CCM）", tex:"U_o=D_y U_{in}"},
+ {label:"电感电流脉动", tex:"\\Delta I_{Lf}=\\dfrac{U_o(1-D_y)T_s}{L_f}=\\dfrac{(U_{in}-U_o)D_y T_s}{L_f}"},
+ {label:"开关管与二极管电压应力", tex:"U_{Q}=U_{D}=U_{in}"}
+],
+symbols:[
+ {sym:"D_y", name:"占空比", unit:"—", range:"Ton/Ts，0~1"},
+ {sym:"U_{in},U_o", name:"输入、输出电压", unit:"V", range:"—"},
+ {sym:"L_f", name:"滤波电感", unit:"H", range:"—"},
+ {sym:"T_s", name:"开关周期", unit:"s", range:"—"}
+],
+conditions:["Buck为降压变换器，Uo≤Uin。","CCM下输出电压只与占空比有关；DCM下还与负载电流有关。","由Buck与Boost级联可得Buck-Boost，交换输入输出及开关管二极管位置可得Boost。"],
+intuition:["Buck像“斩波降压”：Q按占空比通断，电感电容滤波，输出是输入电压的“平均”Dy·Uin。","Dy=0.5就是输出电压是输入的一半，Dy越大输出越高（最多等于输入）。"],
+pitfalls:["Buck只能降压，Uo永远≤Uin。","开关管和二极管电压应力都是Uin（Boost则是Uo）。"],
+mnemonic:"Buck降压 Uo=DyUin。",
+exampleA:{
+ diff:"★★",
+ question:"Buck变换器输入Uin=48V，占空比Dy=0.5，求CCM下的输出电压。",
+ steps:[
+  {t:"代入", r:"\\(U_o=D_yU_{in}=0.5\\times48=24\\ \\text{V}\\)", why:"Buck降压，Uo=DyUin。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"Buck变换器为什么称为降压变换器？Dy为何值时Uo最大？",
+ solution:[
+  {t:"结论", r:"因为Uo=DyUin且0≤Dy≤1，故Uo≤Uin，只能降压；Dy=1时Uo=Uin为最大。"}
+ ]
+}
+},
+{
+id:"n21", name:"Boost（升压）变换器", chapter:"ch4", importance:"常考", kind:"公式",
+questionType:["计算","选择","填空"],
+formulas:[
+ {label:"输出电压与输入电压（CCM）", tex:"U_o=\\dfrac{U_{in}}{1-D_y}"},
+ {label:"开关管与二极管电压应力", tex:"U_{Q}=U_{D}=U_o"}
+],
+symbols:[
+ {sym:"D_y", name:"占空比", unit:"—", range:"Ton/Ts，0~1"},
+ {sym:"U_{in},U_o", name:"输入、输出电压", unit:"V", range:"—"}
+],
+conditions:["Boost为升压变换器，Uo≥Uin；电感在输入侧。","CCM下Uo=Uin/(1−Dy)；DCM下还与负载电流有关。","Io=0（空载）时Uo将趋于无穷大，必须采用输出电压闭环控制，否则不能空载工作。"],
+intuition:["Boost靠电感“先储能后泵升”：Q导通电感储能，Q关断电感释放的能量叠加输入电压给负载，把输出“抬”上去。","Dy越接近1，1/(1−Dy)越大，升压比越高。"],
+pitfalls:["Boost只能升压，Uo≥Uin。","空载时Uo会冲高，必须闭环控制。","开关管电压应力为Uo（不是Uin）。"],
+mnemonic:"Boost升压 Uo=Uin/(1−Dy)。",
+exampleA:{
+ diff:"★★",
+ question:"Boost变换器输入Uin=24V，占空比Dy=0.5，求CCM下的输出电压。",
+ steps:[
+  {t:"代入", r:"\\(U_o=\\dfrac{24}{1-0.5}=48\\ \\text{V}\\)", why:"Boost升压，Uo=Uin/(1−Dy)。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"为什么Boost变换器不能在空载下开环工作？",
+ solution:[
+  {t:"原因", r:"电流断续时若Io=0，则Uo将趋于无穷大，会损坏器件，故必须采用输出电压闭环控制才能空载运行。"}
+ ]
+}
+},
+{
+id:"n22", name:"Buck-Boost（升降压）变换器", chapter:"ch4", importance:"常考", kind:"公式",
+questionType:["计算","选择","填空"],
+formulas:[
+ {label:"输出电压与输入电压（CCM）", tex:"U_o=-\\dfrac{D_y}{1-D_y}U_{in}"},
+ {label:"开关管与二极管电压应力", tex:"U_{Q}=U_{D}=U_{in}+U_o"}
+],
+symbols:[
+ {sym:"D_y", name:"占空比", unit:"—", range:"Ton/Ts，0~1"},
+ {sym:"U_{in},U_o", name:"输入、输出电压", unit:"V", range:"—"}
+],
+conditions:["Buck-Boost输出与输入反极性（负电压），可升可降。","由Buck与Boost级联并简化得到。","Q导通电感储能、二极管截止，输出由滤波电容供电；Q关断电感向负载供电并给电容充电。"],
+intuition:["Buck-Boost是把Buck和Boost“串”起来：先降压再升压，合起来可升可降，但输出电压极性反了（负）。","Dy<0.5时降压，Dy>0.5时升压，Dy=0.5时|Uo|=Uin。"],
+pitfalls:["输出是负电压，公式带负号。","开关管和二极管电压应力为Uin+Uo（最大）。"],
+mnemonic:"Buck-Boost可升可降，Uo=−Dy/(1−Dy)Uin，输出反极性。",
+exampleA:{
+ diff:"★★",
+ question:"Buck-Boost变换器输入Uin=24V，占空比Dy=0.5，求CCM下的输出电压。",
+ steps:[
+  {t:"代入", r:"\\(U_o=-\\dfrac{0.5}{1-0.5}\\times24=-24\\ \\text{V}\\)", why:"Buck-Boost升降压，输出反极性。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"Buck-Boost变换器何时工作于降压、何时升压？",
+ solution:[
+  {t:"结论", r:"Dy<0.5时|Uo|<Uin（降压）；Dy>0.5时|Uo|>Uin（升压）；Dy=0.5时|Uo|=Uin。"}
+ ]
+}
+},
+{
+id:"n23", name:"CCM、DCM与CRM工作模式", chapter:"ch4", importance:"常考", kind:"概念",
+questionType:["选择","简答","填空"],
+formulas:[],
+symbols:[
+ {sym:"I_{Lmin}", name:"电感电流最小值", unit:"A", range:"CCM时>0，CRM时=0"}
+],
+conditions:["CCM（电流连续模式）：滤波电感电流总是大于零。","DCM（电流断续模式）：开关管关断后电感电流会下降到零。","CRM（临界连续模式）：CCM与DCM的边界，t=Ts时电感电流刚好降到零。"],
+intuition:["电感电流“贴地还是悬空”：一直悬空（>0）是连续CCM，中间会掉到零是断续DCM，刚好碰到零是临界CRM。","CCM下输出电压只与占空比有关；DCM下输出电压还与负载电流（输出电流）有关。"],
+pitfalls:["CCM、DCM看的是“电感电流是否降到零”，不是输出电压是否连续。","DCM下Uo同时取决于Dy和Io。"],
+mnemonic:"CCM电流不断、DCM电流会断、CRM刚好临界。",
+exampleA:{
+ diff:"★",
+ question:"说明CCM、DCM、CRM三种工作模式的区别。",
+ steps:[
+  {t:"CCM", r:"电感电流总是大于零，电流连续。"},
+  {t:"DCM", r:"开关管关断后电感电流下降到零，电流断续。"},
+  {t:"CRM", r:"t=Ts时电感电流刚好下降到零，为CCM与DCM的边界。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"CCM与DCM下，输出电压与负载电流的关系有何不同？",
+ solution:[
+  {t:"结论", r:"CCM下Uo只与占空比Dy有关（与负载无关）；DCM下Uo不仅与Dy有关，还与输出电流Io有关。"}
+ ]
+}
+},
+{
+id:"n24", name:"六种非隔离型直流变换器的比较", chapter:"ch4", importance:"次常考", kind:"概念/公式",
+questionType:["选择","简答"],
+formulas:[
+ {label:"电压比汇总", tex:"\\text{Buck: }D_y;\\ \\text{Boost: }\\tfrac{1}{1-D_y};\\ \\text{Buck-Boost/Cuk: }-\\tfrac{D_y}{1-D_y};\\ \\text{Zeta/SEPIC: }\\tfrac{D_y}{1-D_y}"}
+],
+symbols:[
+ {sym:"D_y", name:"占空比", unit:"—", range:"0~1"}
+],
+conditions:["Buck与Boost相互对偶（交换输入输出及开关管二极管位置）。","Buck+Boost级联得Buck-Boost；Boost+Buck级联得Cuk。","Zeta基于Buck与Buck-Boost推导；SEPIC基于Boost与Buck-Boost推导。","Zeta与SEPIC也是对偶的。"],
+intuition:["六种变换器都从Buck、Boost两个“祖宗”级联/变形而来。","Buck-Boost和Cuk输出都是反极性负电压；Zeta、SEPIC输出正极性。"],
+pitfalls:["Cuk与Buck-Boost电压比相同（都−Dy/(1−Dy)），但Cuk输入输出侧都有电感、电流连续性好。","Zeta/SEPIC是正极性Dy/(1−Dy)，Buck-Boost/Cuk是负极性。"],
+mnemonic:"Buck/Boost对偶，其余四个由它俩级联变形而来。",
+exampleA:{
+ diff:"★★",
+ question:"写出Buck、Boost、Buck-Boost、Cuk、Zeta、SEPIC六种变换器CCM下的电压比Uo/Uin。",
+ steps:[
+  {t:"电压比", r:"Buck：Dy；Boost：1/(1−Dy)；Buck-Boost、Cuk：−Dy/(1−Dy)；Zeta、SEPIC：Dy/(1−Dy)。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"Buck-Boost与Cuk变换器在电压比和输入电流特性上有何异同？",
+ solution:[
+  {t:"异同", r:"两者CCM电压比相同（Uo=−DyUin/(1−Dy)）；但Cuk输入输出侧均有电感，可显著减小输入电流脉动，而Buck-Boost输入电流是脉动的。"}
+ ]
+}
+},
+{
+id:"n25", name:"滤波电感与滤波电容的设计", chapter:"ch4", importance:"次常考", kind:"公式",
+questionType:["计算","填空"],
+formulas:[
+ {label:"Buck电感电流脉动", tex:"\\Delta I_{Lf}=\\dfrac{U_o(1-D_y)T_s}{L_f}"},
+ {label:"Buck输出纹波", tex:"\\Delta U_o=\\dfrac{\\Delta I_{Lf}T_s}{8C_f}"},
+ {label:"Boost输出纹波", tex:"\\Delta U_o=\\dfrac{I_o D_y T_s}{C_f}"}
+],
+symbols:[
+ {sym:"\\Delta I_{Lf}", name:"电感电流脉动量", unit:"A", range:"一般取额定输出电流的20%"},
+ {sym:"\\Delta U_o", name:"输出电压纹波", unit:"V", range:"按允许值设计"},
+ {sym:"L_f,C_f", name:"滤波电感、电容", unit:"H,F", range:"—"}
+],
+conditions:["电感按最大允许电流脉动量设计（一般取额定电流的20%）。","电容按允许的输出电压纹波设计。","实际电容存在ESR，纹波还需考虑ESR上的压降。"],
+intuition:["电感越大，电流脉动越小；电容越大，电压纹波越小，但体积成本也越大。","设计时先定“允许纹波多大”，反推需要的L、C。"],
+pitfalls:["ΔILf一般按额定输出电流的20%选取。","实际电容的ESR会增大输出纹波，不能按理想电容算完就了事。"],
+mnemonic:"电感定电流脉动、电容定电压纹波，脉动按20%取。",
+exampleA:{
+ diff:"★★",
+ question:"Buck变换器Uo=24V、fs=100kHz（Ts=10μs）、Lf=100μH、Dy=0.5，求电感电流脉动量。",
+ steps:[
+  {t:"代入", r:"\\(\\Delta I_{Lf}=\\dfrac{24\\times(1-0.5)\\times10\\times10^{-6}}{100\\times10^{-6}}=1.2\\ \\text{A}\\)", why:"Buck电感电流脉动公式。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"实际电容的ESR对输出电压纹波有什么影响？",
+ solution:[
+  {t:"影响", r:"实际电容存在等效串联电阻ESR，输出电压脉动还应考虑ESR上的压降，故实际纹波比理想电容计算值大。"}
+ ]
+}
+},
+{
+id:"n26", name:"正激（Forward）变换器", chapter:"ch5", importance:"常考", kind:"公式",
+questionType:["计算","选择","填空"],
+formulas:[
+ {label:"输出电压与输入电压（隔离型Buck）", tex:"U_o=D_y\\dfrac{N_s}{N_p}U_{in}=\\dfrac{D_y}{K}U_{in}"},
+ {label:"开关管电压应力（Nr=Np时）", tex:"U_Q=U_{in}\\left(1+\\dfrac{N_p}{N_r}\\right)\\xrightarrow{N_r=N_p}2U_{in}"},
+ {label:"最大占空比（磁复位约束）", tex:"D_{reset}<1-D_y,\\quad D_{ymax}=\\dfrac{1}{1+N_r/N_p}\\xrightarrow{N_r=N_p}0.5"}
+],
+symbols:[
+ {sym:"K", name:"原副边匝比", unit:"—", range:"K=Np/Ns"},
+ {sym:"N_p,N_s,N_r", name:"原边、副边、复位绕组匝数", unit:"—", range:"—"},
+ {sym:"D_y", name:"开关管占空比", unit:"—", range:"Nr=Np时最大0.5"},
+ {sym:"D_{reset}", name:"磁复位占空比", unit:"—", range:"磁通减小到零的时间/周期"}
+],
+conditions:["正激变换器本质是隔离型Buck变换器。","变压器为单向磁化，需磁复位电路（复位绕组Nr+复位二极管Dr），否则磁芯饱和。","为保证磁复位须Drest<1−Dy；Nr=Np时Dymax=0.5、UQ=2Uin。"],
+intuition:["正激就是把Buck的开关“搬”到变压器原边，用变压器隔离并变比。","变压器只单向磁化，Q关断时励磁磁通没处去会饱和，所以加复位绕组把磁通“放掉”。","复位绕组匝数Nr越少，可用的占空比越大，但开关管电压应力也越高，折衷取Nr=Np。"],
+pitfalls:["正激是单向磁化，必须有磁复位，最大占空比0.5（Nr=Np）。","单管正激开关管电压应力为2Uin，双管正激才是Uin。"],
+mnemonic:"正激=隔离型Buck，单向磁化要复位，Dymax=0.5。",
+exampleA:{
+ diff:"★★",
+ question:"正激变换器Uin=300V，变压器匝比Np/Ns=6（K=6），占空比Dy=0.4，求输出电压。",
+ steps:[
+  {t:"代入", r:"\\(U_o=\\dfrac{D_y}{K}U_{in}=\\dfrac{0.4}{6}\\times300=20\\ \\text{V}\\)", why:"正激为隔离型Buck，Uo=DyUin/K。"}
+ ]
+},
+exampleB:{
+ diff:"★★",
+ question:"单管正激变换器复位绕组匝数Nr与原边绕组Np相等时，最大占空比和开关管电压应力各为多少？",
+ solution:[
+  {t:"结论", r:"Nr=Np时，为保证磁复位 Dymax=0.5；开关管电压应力 UQ=2Uin。"}
+ ]
+}
+},
+{
+id:"n27", name:"反激（Flyback）变换器", chapter:"ch5", importance:"常考", kind:"公式",
+questionType:["计算","选择","填空"],
+formulas:[
+ {label:"输出电压与输入电压（CCM，隔离型Buck-Boost）", tex:"U_o=\\dfrac{D_y}{1-D_y}\\dfrac{N_s}{N_p}U_{in}"},
+ {label:"开关管/二极管电压应力", tex:"U_Q=U_{in}+\\dfrac{N_p}{N_s}U_o,\\quad U_D=\\dfrac{N_s}{N_p}U_{in}+U_o"}
+],
+symbols:[
+ {sym:"N_p,N_s", name:"原边、副边绕组匝数", unit:"—", range:"—"},
+ {sym:"D_y", name:"开关管占空比", unit:"—", range:"0~1"},
+ {sym:"U_{in},U_o", name:"输入、输出电压", unit:"V", range:"—"}
+],
+conditions:["反激变换器是隔离型Buck-Boost，变压器本质是耦合电感，磁芯必须留气隙以避免饱和。","Q导通原边储能、副边开路；Q关断副边释放能量给负载。","CCM下电压表达式与Buck-Boost相同（Np=Ns时完全一样）。","匝比折衷：一般取Np/Ns=Uin/Uo，则UQ=2Uin、UD=2Uo、Dy=0.5。"],
+intuition:["反激是把Buck-Boost的“电感”换成“变压器（耦合电感）”，Q导通电感储能，Q关断把能量从原边“甩”到副边释放。","变压器磁芯要开气隙，因为反激变压器靠磁芯储能，气隙提高储能能力、防止饱和。"],
+pitfalls:["反激变压器是耦合电感，必须留气隙，不能当普通变压器用。","CCM下Uo=Dy/(1−Dy)·Ns/Np·Uin，匝比灵活。"],
+mnemonic:"反激=隔离型Buck-Boost，变压器是耦合电感要留气隙。",
+exampleA:{
+ diff:"★★",
+ question:"反激变换器Uin=100V，Np/Ns=2，Dy=0.5，求CCM下的输出电压。",
+ steps:[
+  {t:"代入", r:"\\(U_o=\\dfrac{0.5}{1-0.5}\\times\\dfrac{1}{2}\\times100=50\\ \\text{V}\\)", why:"反激CCM电压关系式，Ns/Np=0.5。"}
+ ]
+},
+exampleB:{
+ diff:"★★",
+ question:"为什么反激变换器的变压器磁芯必须留有气隙？",
+ solution:[
+  {t:"原因", r:"反激变压器本质是一个耦合电感，Q导通时靠磁芯储能。磁芯留气隙可降低磁导、提高储能能力并防止磁芯饱和。"}
+ ]
+}
+},
+{
+id:"n28", name:"推挽（Push-Pull）变换器", chapter:"ch5", importance:"次常考", kind:"公式",
+questionType:["计算","选择"],
+formulas:[
+ {label:"输出电压与输入电压", tex:"U_o=D_y\\dfrac{U_{in}}{K},\\quad K=\\dfrac{N_p}{N_s}"},
+ {label:"开关管电压应力", tex:"U_Q=2U_{in}"}
+],
+symbols:[
+ {sym:"K", name:"原副边匝比", unit:"—", range:"K=Np/Ns"},
+ {sym:"D_y", name:"副边整流电压urect占空比", unit:"—", range:"=2×开关管占空比，最大1"},
+ {sym:"U_{in}", name:"输入电压", unit:"V", range:"—"}
+],
+conditions:["推挽可看作两个单管正激变换器的交错并联，两个变压器共用一副磁芯。","变压器双向磁化，磁通每周期净增加量为零，可省去磁复位电路。","开关管电压应力2Uin，适用于输入电压较低的场合。","副边整流电压urect的幅值为Uin/K，脉动频率为开关频率的2倍。"],
+intuition:["两个正激轮流导通，正半周一个正激工作、负半周另一个工作，磁芯正反都磁化，所以不用复位。","因为双向磁化，变压器体积比正激小。","但开关管要承受2Uin，所以推挽适合低压输入。"],
+pitfalls:["推挽开关管电压应力为2Uin（高），不适用高压输入。","Dy是urect占空比（最大1），不是开关管占空比（最大0.5）。"],
+mnemonic:"推挽双向磁化、开关管2Uin，适合低压输入。",
+exampleA:{
+ diff:"★★",
+ question:"推挽变换器Uin=24V，变压器K=Np/Ns=4，副边整流电压占空比Dy=0.8，求输出电压。",
+ steps:[
+  {t:"代入", r:"\\(U_o=D_y\\dfrac{U_{in}}{K}=0.8\\times\\dfrac{24}{4}=4.8\\ \\text{V}\\)", why:"推挽Uo=DyUin/K，Dy为urect占空比。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"推挽变换器的开关管电压应力是多少？适合什么场合？",
+ solution:[
+  {t:"结论", r:"开关管电压应力为2Uin，故推挽变换器适用于输入电压较低的场合。"}
+ ]
+}
+},
+{
+id:"n29", name:"半桥与全桥变换器", chapter:"ch5", importance:"常考", kind:"公式",
+questionType:["计算","选择","填空"],
+formulas:[
+ {label:"半桥输出电压", tex:"U_o=D_y\\dfrac{U_{in}}{2K},\\quad K=\\dfrac{N_p}{N_s}"},
+ {label:"全桥输出电压", tex:"U_o=D_y\\dfrac{U_{in}}{K}"},
+ {label:"开关管电压应力", tex:"U_Q=U_{in}\\;(\\text{半桥、全桥均等于输入电压})"}
+],
+symbols:[
+ {sym:"K", name:"原副边匝比", unit:"—", range:"K=Np/Ns"},
+ {sym:"D_y", name:"副边整流电压占空比", unit:"—", range:"=2×开关管占空比，最大1"},
+ {sym:"U_{in}", name:"输入电压", unit:"V", range:"—"}
+],
+conditions:["半桥：两个单管正激在输入侧串联，原边电压幅值为Uin/2。","全桥：两个双管正激交错并联，原边电压幅值为Uin。","两者变压器均双向磁化、无复位绕组。","开关管电压应力都等于Uin，适用于输入电压较高的场合。"],
+intuition:["半桥用两个分压电容把Uin劈成两半，原边只有Uin/2，所以同样的K输出是全桥的一半。","全桥原边加满Uin，输出是半桥的2倍；两者开关管都只承受Uin，适合高压。","全桥四只开关管、数量最多、能输出的功率最大，广泛用于中大功率。"],
+pitfalls:["半桥Uo=DyUin/(2K)，全桥Uo=DyUin/K，差2倍。","半桥/全桥开关管电压应力都是Uin（不是2Uin）。"],
+mnemonic:"半桥Uin/2、全桥Uin；开关管应力都是Uin。",
+exampleA:{
+ diff:"★★",
+ question:"全桥变换器Uin=300V，K=Np/Ns=6，副边整流电压占空比Dy=0.8，求输出电压。",
+ steps:[
+  {t:"代入", r:"\\(U_o=D_y\\dfrac{U_{in}}{K}=0.8\\times\\dfrac{300}{6}=40\\ \\text{V}\\)", why:"全桥Uo=DyUin/K。"}
+ ]
+},
+exampleB:{
+ diff:"★★",
+ question:"相同输入、相同匝比K下，半桥与全桥变换器的输出电压有何关系？",
+ solution:[
+  {t:"结论", r:"半桥原边电压幅值为Uin/2，全桥为Uin，故相同Dy、K时全桥输出电压是半桥的2倍。"}
+ ]
+}
+},
+{
+id:"n30", name:"隔离型Buck类变换器的比较", chapter:"ch5", importance:"次常考", kind:"概念",
+questionType:["选择","简答"],
+formulas:[
+ {label:"开关管计算功率之和", tex:"\\sum P_Q=\\dfrac{2U_{in}I_o}{K_0}\\;(\\text{五种变换器相同})"}
+],
+symbols:[
+ {sym:"U_Q", name:"开关管电压应力", unit:"V", range:"单管正激/推挽2Uin，双管正激/半桥/全桥Uin"},
+ {sym:"K_0", name:"正激变换器匝比", unit:"—", range:"—"},
+ {sym:"I_o", name:"输出电流", unit:"A", range:"—"}
+],
+conditions:["5种隔离型Buck类变换器：单管正激、双管正激、推挽、半桥、全桥。","电压应力：单管正激和推挽=2Uin（适合低压输入）；双管正激、半桥、全桥=Uin（适合高压输入）。","五种变换器开关管计算功率之和相同，等于2UinIo/K0；开关管数量越多输出功率越大。"],
+intuition:["选哪种隔离Buck变换器主要看输入电压和功率：低压输入用推挽，高压输入用半桥/全桥，小功率用正激/反激。","全桥开关管最多（4只）、能输出的功率最大，广泛用于中大功率场合。"],
+pitfalls:["单管正激和推挽电压应力2Uin，其余三种是Uin。","反激不在这5种“Buck类”之列（它是Buck-Boost类隔离型）。"],
+mnemonic:"低压推挽、高压半桥全桥、小功率正激反激。",
+exampleA:{
+ diff:"★",
+ question:"比较单管正激、双管正激、推挽、半桥、全桥五种变换器开关管的电压应力。",
+ steps:[
+  {t:"电压应力", r:"单管正激和推挽=2Uin（适合低压输入）；双管正激、半桥、全桥=Uin（适合高压输入）。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"为什么全桥变换器被广泛应用于中大功率场合？",
+ solution:[
+  {t:"原因", r:"全桥有四只开关管（数量最多），而五种隔离Buck类变换器的开关管计算功率之和相同，开关管数量越多、所能输出的功率越大，故全桥适用于中大功率场合。"}
+ ]
+}
+},
+{
+id:"n31", name:"全波整流与全桥整流电路", chapter:"ch5", importance:"次常考", kind:"概念",
+questionType:["选择","简答"],
+formulas:[],
+symbols:[],
+conditions:["推挽/半桥/全桥变换器副边整流电路：去掉续流二极管时为全波整流（变压器两个副边绕组），采用全桥整流时变压器只有一个副边绕组。","全波整流：每个副边绕组只有半个周期流过电流，二极管电压应力为原边折算到副边电压的2倍。","全桥整流：二极管电压应力=原边折算到副边电压（是全波的一半），但每次两只二极管同时导通、总导通损耗是全波的2倍。"],
+intuition:["全波用两个副边绕组、每只二极管扛2倍电压，适合低压大电流；全桥用一个副边绕组、二极管只扛1倍电压但损耗加倍，适合高压。"],
+pitfalls:["全波整流二极管电压应力是全桥的2倍。","全桥整流每次两只二极管导通，导通损耗是全波的2倍。"],
+mnemonic:"全波低压、全桥高压；全波电压应力2倍、全桥损耗2倍。",
+exampleA:{
+ diff:"★",
+ question:"比较全波整流与全桥整流电路在整流二极管电压应力上的区别。",
+ steps:[
+  {t:"全波", r:"二极管电压应力为原边折算到副边电压的2倍。"},
+  {t:"全桥", r:"二极管电压应力=原边折算到副边电压（为全波的一半）。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"全波整流和全桥整流分别适用于什么输出电压场合？",
+ solution:[
+  {t:"结论", r:"全波整流适用于输出电压较低的场合，全桥整流适用于输出电压较高的场合。"}
+ ]
+}
+},
+{
+id:"n32", name:"电压型与电流型逆变器", chapter:"ch6", importance:"常考", kind:"概念",
+questionType:["选择","简答"],
+formulas:[],
+symbols:[],
+conditions:["逆变器：直流到交流的电能变换。","电压型逆变器：直流侧为电压源输入。","电流型逆变器：直流侧为电流源输入。","电压型单相全桥逆变器：Q1Q4、Q2Q3交替180°导通，输出电压幅值为输入电压Uin（半桥的2倍）。"],
+intuition:["看直流侧“像电压源还是电流源”：并联大电容的直流侧是电压源（电压型），串联大电感的直流侧是电流源（电流型）。","电压型输出是电压方波，电流型输出是电流方波。"],
+pitfalls:["电压型逆变器直流侧是电压源（并联电容），电流型是电流源（串联电感）。","全桥输出电压幅值是半桥的2倍。"],
+mnemonic:"直流侧电压源→电压型，电流源→电流型。",
+exampleA:{
+ diff:"★",
+ question:"如何区分电压型逆变器与电流型逆变器？",
+ steps:[
+  {t:"判断", r:"直流侧为电压源输入时为电压型逆变器；直流侧为电流源输入时为电流型逆变器。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"电压型单相全桥逆变器（180°方波控制）的输出电压幅值是多少？与半桥相比如何？",
+ solution:[
+  {t:"结论", r:"输出电压幅值为输入电压Uin（±Uin），是半桥电路的2倍。"}
+ ]
+}
+},
+{
+id:"n33", name:"PWM与冲量等效原理", chapter:"ch6", importance:"常考", kind:"定理",
+questionType:["选择","简答","判断"],
+formulas:[],
+symbols:[],
+conditions:["PWM（脉冲宽度调制）：通过对一系列脉冲的宽度进行调制，等效获得所需波形。","冲量等效原理：冲量相等而形状不同的窄脉冲加在具有惯性的环节上时，其效果基本相同（冲量指窄脉冲面积）。","SPWM：用一系列等幅不等宽的脉冲代替正弦半波，宽度按正弦规律变化。"],
+intuition:["“冲量”就是脉冲的面积（电压×时间）。只要面积一样，脉冲是方是三角，加在电感这种“惯性”负载上，输出响应（低频段）基本一样。","所以可以用一系列宽度按正弦规律变化的窄脉冲，去“冒充”正弦波（SPWM）。"],
+pitfalls:["冲量是“面积”，不是幅值。","冲量等效只对具有惯性的环节成立，不是对任何负载都严格等效。"],
+mnemonic:"面积相等的脉冲，效果基本相同（面积等效）。",
+exampleA:{
+ diff:"★",
+ question:"简述PWM调制的基本原理（冲量等效原理）。",
+ steps:[
+  {t:"原理", r:"冲量相等而形状不同的窄脉冲加在具有惯性的环节上时，其效果基本相同；冲量指窄脉冲的面积。故可用一系列宽度受调的脉冲等效获得所需波形。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"什么是SPWM波？如何改变等效输出正弦波的幅值？",
+ solution:[
+  {t:"结论", r:"SPWM是脉冲宽度按正弦规律变化、与正弦波等效的PWM波形；要改变等效输出正弦波幅值，按同一比例改变各脉冲宽度即可。"}
+ ]
+}
+},
+{
+id:"n34", name:"SPWM载波调制（单极性/双极性/倍频）", chapter:"ch6", importance:"常考", kind:"概念",
+questionType:["选择","简答"],
+formulas:[],
+symbols:[],
+conditions:["载波调制法：调制波与三角载波相交，在交点控制器件通断，得到宽度正比于信号波幅值的脉冲。","双极性SPWM：半周期内三角载波有正有负，一周期输出只有±Ud两种电平。","单极性SPWM：采用单极性三角载波，输出单极性特征。","单极性倍频SPWM：输出调制频率是载波频率的2倍，滤波后THD最低。"],
+intuition:["让正弦波（调制波）去“切”三角波（载波），交点就是开关切换时刻，正弦波越高、切出的脉冲越宽。","双极性输出在正负Ud之间跳；单极性只在正半周输出正、负半周输出负；倍频把等效开关频率翻倍，谐波更易滤除。"],
+pitfalls:["单极性与双极性的区别在于三角载波不同。","单极性倍频SPWM输出THD最低，双极性THD最高。"],
+mnemonic:"双极性±Ud、单极性单边、倍频THD最低。",
+exampleA:{
+ diff:"★",
+ question:"双极性SPWM与单极性SPWM的主要区别是什么？",
+ steps:[
+  {t:"区别", r:"两者区别在于三角载波不同：双极性用有正有负的三角载波，一周期输出只有±Ud两种电平；单极性用单极性三角载波，输出呈单极性特征。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"单极性倍频SPWM相比双极性SPWM有什么优点？",
+ solution:[
+  {t:"优点", r:"单极性倍频SPWM的调制频率是载波频率的2倍，滤波后输出电压THD最低，高频谐波更易被LC滤波器滤除。"}
+ ]
+}
+},
+{
+id:"n35", name:"电流型逆变器的输出基波与谐波", chapter:"ch6", importance:"次常考", kind:"公式",
+questionType:["计算","选择"],
+formulas:[
+ {label:"三相电流型逆变器相电流基波幅值", tex:"I_{1m}=\\dfrac{2\\sqrt{3}}{\\pi}I_d\\approx1.10I_d"},
+ {label:"谐波次数", tex:"n=5,7,11,\\dots\\;(\\text{不含3及倍数次})"},
+ {label:"n次谐波幅值", tex:"I_{nm}=\\dfrac{I_{1m}}{n}"}
+],
+symbols:[
+ {sym:"I_d", name:"直流侧输入电流", unit:"A", range:"—"},
+ {sym:"I_{1m}", name:"相电流基波幅值", unit:"A", range:"—"}
+],
+conditions:["电流型三相逆变器采用120°方波控制，任何时刻有且仅两组功率器件导通。","各相输出电流为正负脉宽120°的矩形波。","输出相电流不含3次及其倍数次谐波，只含5、7、11等奇次谐波。"],
+intuition:["电流型逆变器输出是“电流方波”，用傅里叶分解得到基波和各次谐波。","120°方波天然不含3倍次谐波，剩下的5、7、11次谐波幅值按1/n衰减。"],
+pitfalls:["谐波是5、7、11…次（不含3倍次），不是3、5、7。","n次谐波幅值=基波幅值的1/n。"],
+mnemonic:"电流型三相逆变器只含5、7、11次谐波，幅值1/n衰减。",
+exampleA:{
+ diff:"★★",
+ question:"三相电流型逆变器直流侧电流Id=100A，求输出相电流的基波幅值。",
+ steps:[
+  {t:"代入", r:"\\(I_{1m}=\\dfrac{2\\sqrt{3}}{\\pi}\\times100=1.10\\times100=110\\ \\text{A}\\)", why:"120°方波相电流基波幅值公式。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"三相电流型逆变器输出相电流含有哪些次数的谐波？",
+ solution:[
+  {t:"结论", r:"不含3次及其倍数次谐波，只含5、7、11等奇次谐波；n次谐波幅值为基波幅值的1/n。"}
+ ]
+}
+},
+{
+id:"n36", name:"PWM整流电路（单位功率因数）", chapter:"ch6", importance:"次常考", kind:"概念",
+questionType:["选择","简答"],
+formulas:[],
+symbols:[],
+conditions:["PWM整流：把SPWM控制技术用于整流电路，使输入电流接近正弦波且与输入电压同相位，功率因数近似为1。","也称单位功率因数变流器或高功率因数整流器。","电压型PWM整流电路是升压型整流电路。","按是否引入交流电流反馈分：间接电流控制（相位和幅值控制）、直接电流控制。"],
+intuition:["普通相控整流电流谐波大、功率因数低；PWM整流让输入电流“追着”电压走，同相位且正弦，功率因数≈1。","电压型PWM整流本质是Boost（升压），输出直流电压从交流峰值附近向高调节。"],
+pitfalls:["电压型PWM整流是升压型，输出直流电压不能调得比交流峰值低太多。","“单位功率因数”指输入电流与电压同相、近似正弦。"],
+mnemonic:"PWM整流=功率因数≈1的升压整流。",
+exampleA:{
+ diff:"★",
+ question:"PWM整流电路相比普通相控整流有什么优点？",
+ steps:[
+  {t:"优点", r:"输入电流非常接近正弦波且与输入电压同相位，功率因数近似为1（单位功率因数变流器）。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"间接电流控制与直接电流控制的区别是什么？",
+ solution:[
+  {t:"区别", r:"按是否引入交流电流反馈区分：间接电流控制（相位和幅值控制）未引入交流电流反馈，其闭环是直流侧电压环；直接电流控制引入了交流电流反馈。"}
+ ]
+}
+},
+{
+id:"n37", name:"单相交流调压电路", chapter:"ch7", importance:"常考", kind:"公式",
+questionType:["计算","选择","填空"],
+formulas:[
+ {label:"电阻负载输出电压有效值", tex:"U_o=U_1\\sqrt{\\dfrac{1}{2\\pi}\\sin2\\alpha+\\dfrac{\\pi-\\alpha}{\\pi}}"},
+ {label:"阻感负载移相范围", tex:"\\varphi\\le\\alpha\\le\\pi\\;(\\varphi=\\arctan\\tfrac{\\omega L}{R})"}
+],
+symbols:[
+ {sym:"U_1", name:"交流电源电压有效值", unit:"V", range:"—"},
+ {sym:"U_o", name:"负载电压有效值", unit:"V", range:"—"},
+ {sym:"\\alpha", name:"控制角", unit:"°", range:"0~π"},
+ {sym:"\\varphi", name:"负载阻抗角", unit:"°", range:"阻感负载需α≥φ"}
+],
+conditions:["把两个晶闸管反并联后串联在交流电路中，通过对晶闸管开通相位的控制调节输出电压有效值。","电阻负载移相范围0≤α≤π，α越大Uo越低。","阻感负载只能滞后控制，移相范围为φ≤α≤π。"],
+intuition:["交流调压就是“切交流”：每半个周波切掉前面α角度，剩下的给负载，α越大切得越多、输出越小。","阻感负载时若α<φ，电流会“追尾”不断续，晶闸管工作失常，所以必须α≥φ。"],
+pitfalls:["阻感负载移相范围是φ≤α≤π（不是0≤α≤π）。","晶闸管反并联（两个反并联），每半个周波一个导通。"],
+mnemonic:"交流调压靠移相；阻感负载α要≥φ。",
+exampleA:{
+ diff:"★★",
+ question:"单相交流调压电路带电阻负载，U1=220V，α=90°，求负载电压有效值。",
+ steps:[
+  {t:"代入", r:"\\(U_o=220\\sqrt{\\dfrac{1}{2\\pi}\\sin180^{\\circ}+\\dfrac{\\pi-\\pi/2}{\\pi}}=220\\sqrt{0+0.5}=155.6\\ \\text{V}\\)", why:"电阻负载输出电压有效值公式，sin180°=0。"}
+ ]
+},
+exampleB:{
+ diff:"★★",
+ question:"单相交流调压电路带阻感负载，其控制角的移相范围是什么？",
+ solution:[
+  {t:"结论", r:"阻感负载只能进行滞后控制，移相范围为φ≤α≤π，其中φ为负载阻抗角（φ=arctan(ωL/R)）。"}
+ ]
+}
+},
+{
+id:"n38", name:"交流调功电路与交流电力电子开关", chapter:"ch7", importance:"次常考", kind:"概念",
+questionType:["选择","简答"],
+formulas:[],
+symbols:[],
+conditions:["交流调功电路：以交流电周期为单位控制晶闸管通断，改变通态周期数与断态周期数的比值，调节输出功率平均值。","交流电力电子开关：把晶闸管反并联串入交流电路，代替机械开关接通断开电路，不控制平均输出功率、控制频度低。"],
+intuition:["调功是“整周期地通、整周期地断”，像电热炉的“一会儿开一会儿关”，通过占空比调平均功率。","电力电子开关就一个“电子开关”，要么通要么断，响应快、无触点、寿命长。"],
+pitfalls:["交流调功电路与交流调压电路形式相同，只是控制方式不同。","交流电力电子开关不控制平均输出功率。"],
+mnemonic:"调压看相位、调功看周波、开关只通断。",
+exampleA:{
+ diff:"★",
+ question:"交流调功电路与交流调压电路有何异同？",
+ steps:[
+  {t:"异同", r:"电路形式完全相同，只是控制方式不同：调压通过控制开通相位调节电压有效值；调功以周期为单位控制通断、调节平均功率。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"交流电力电子开关有哪些优点？与交流调功电路的区别是什么？",
+ solution:[
+  {t:"优点", r:"响应速度快、没有触点、寿命长、可频繁通断。"},
+  {t:"区别", r:"它不控制平均输出功率，通常没有明确控制周期，控制频度比交流调功电路低得多。"}
+ ]
+}
+},
+{
+id:"n39", name:"交交变频电路", chapter:"ch7", importance:"次常考", kind:"概念/公式",
+questionType:["选择","简答"],
+formulas:[
+ {label:"输出上限频率（6脉波三相桥）", tex:"f_{omax}\\approx\\left(\\tfrac13\\sim\\tfrac12\\right)f_i\\;(50\\text{Hz时约}20\\text{Hz})"},
+ {label:"输出电压比", tex:"\\gamma=\\dfrac{U_o}{U_{d0}}"}
+],
+symbols:[
+ {sym:"f_i,f_o", name:"电网频率、输出频率", unit:"Hz", range:"—"},
+ {sym:"\\gamma", name:"输出电压比", unit:"—", range:"越小输入功率因数越低"}
+],
+conditions:["交交变频电路把电网频率的交流电直接变换成可调频率的交流电，无中间直流环节（直接变频）。","由P组和N组反并联的晶闸管相控整流电路构成。","改变两组切换频率改变输出频率，改变控制角α改变输出电压幅值。","优点：只用一次变流、效率高、四象限工作、低频波形接近正弦；缺点：接线复杂、输出频率低、输入功率因数低。"],
+intuition:["交交变频是“直接从交流切出低频交流”：把整流器的α按正弦规律来回调，输出就拼成低频正弦波。","因为没有直流环节、少一次变换，效率高，但输出频率受限于电网频率，只能很低（≤20Hz左右）。"],
+pitfalls:["交交变频是直接变频，没有中间直流环节。","输出上限频率约为电网频率的1/3~1/2（50Hz时约20Hz）。"],
+mnemonic:"交交变频直接变频、频率低（≤20Hz）、用于大功率低速传动。",
+exampleA:{
+ diff:"★",
+ question:"交交变频电路采用6脉波三相桥式电路、电网频率50Hz时，输出上限频率约为多少？",
+ steps:[
+  {t:"结论", r:"输出上限频率约为电网频率的1/3~1/2，即50Hz时约20Hz。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"交交变频电路与交直交变频电路相比有哪些优缺点？",
+ solution:[
+  {t:"优点", r:"只用一次变流、效率较高；可方便实现四象限工作；低频输出波形接近正弦波。"},
+  {t:"缺点", r:"接线复杂；输出频率较低；输入功率因数较低；输入电流谐波含量大。"}
+ ]
+}
+},
+{
+id:"n40", name:"三相交流调压电路", chapter:"ch7", importance:"了解", kind:"概念",
+questionType:["选择","简答"],
+formulas:[],
+symbols:[],
+conditions:["三相三线星形联结：任一相导通须和另一相构成回路，电流通路至少两个晶闸管，用双脉冲或宽脉冲触发。","把相电压过零点定为α起点，线电压超前相电压30°，故α移相范围为0°~150°。","电流谐波次数为6k±1（k=1,2,3,…），无3倍次谐波。"],
+intuition:["三相调压是三个单相调压“错开120°”组合，但三相三线里一相要导通必须凑够两相成回路。","三相三线没有零线，3倍次谐波走不通，所以线电流里没有3倍次谐波。"],
+pitfalls:["三相三线星形移相范围0°~150°（不是180°）。","谐波次数6k±1，无3倍次谐波。"],
+mnemonic:"三相调压移相150°，谐波6k±1。",
+exampleA:{
+ diff:"★",
+ question:"三相三线星形联结交流调压电路的移相范围是多少？电流谐波次数为多少？",
+ steps:[
+  {t:"移相范围", r:"0°~150°。"},
+  {t:"谐波次数", r:"6k±1（k=1,2,3,…），无3倍次谐波。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"为什么三相三线交流调压电路中，电流通路至少要两个晶闸管导通？",
+ solution:[
+  {t:"原因", r:"三相三线无零线，任一相导通须和另一相构成回路，故电流通路中至少要有两个晶闸管导通，应采用双脉冲或宽脉冲触发。"}
+ ]
+}
+},
+{
+id:"n41", name:"开关损耗与硬开关", chapter:"ch8", importance:"常考", kind:"概念",
+questionType:["选择","简答"],
+formulas:[],
+symbols:[],
+conditions:["开关管开通/关断时，电压与电流存在交叠区，产生开关损耗（开通损耗+关断损耗）。","每个开关周期开关损耗恒定，随开关频率提高总开关损耗按比例增大。","硬开关：开通时di/dt大、关断时du/dt大，产生很大电磁干扰。","缓冲电路作用：改善开关过程，减小开关损耗、di/dt、du/dt及电压电流尖峰。"],
+intuition:["开关不是理想器件，开和关都要时间，这段时间里电压电流同时不为零（交叠），U×I就是损耗。","硬开关“硬切”，电压电流变化率大，像急刹车，损耗大还产生电磁干扰。"],
+pitfalls:["开关损耗来自电压电流交叠区，开关频率越高总损耗越大。","缓冲电路是减小开关损耗/尖峰，不是消除导通损耗。"],
+mnemonic:"开关损耗=电压电流交叠区损耗；硬开关大di/dt、du/dt。",
+exampleA:{
+ diff:"★",
+ question:"开关管的开关损耗是怎样产生的？为什么随开关频率提高而增大？",
+ steps:[
+  {t:"产生", r:"开关管开通与关断过程中电压与电流存在交叠区，产生开通损耗和关断损耗。"},
+  {t:"与频率关系", r:"每个开关周期的开关损耗恒定，开关频率提高时单位时间开关次数增多，总开关损耗按比例增大。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"缓冲电路的作用是什么？",
+ solution:[
+  {t:"作用", r:"改善开关管开/关过程的电压电流变化曲线，从而减小开关损耗、di/dt、du/dt以及电流/电压尖峰，提高变换器可靠性。"}
+ ]
+}
+},
+{
+id:"n42", name:"RCD关断缓冲电路", chapter:"ch8", importance:"常考", kind:"概念",
+questionType:["选择","简答"],
+formulas:[],
+symbols:[
+ {sym:"C_s", name:"缓冲电容", unit:"F", range:"越大uce上升越慢，但能量损耗越大"},
+ {sym:"R_s", name:"缓冲电阻", unit:"Ω", range:"消耗缓冲电容储能"},
+ {sym:"D_s", name:"缓冲二极管", unit:"—", range:"选快恢复二极管"}
+],
+conditions:["关断缓冲：在开关管两端并联电容Cs，降低关断时电压上升率（du/dt）。","为避免开通时Cs直接短路产生电流尖峰，在Cs串联电阻Rs；为不削弱关断缓冲作用，在Rs上并联二极管Ds，构成RCD缓冲电路。","Q关断时Ds导通，Cs直接并联在Q两端减缓电压上升率；Q开通时Ds截止，Cs经Rs放电减小电流尖峰。"],
+intuition:["关断时电压冲得快，用电容“拖住”电压让它慢慢升（减小关断损耗）。","但电容在开通时会“咣当”一下短路放电，产生电流尖峰，所以串个电阻Rs；电阻又削弱关断效果，再并个二极管Ds让关断时电容直接上。"],
+pitfalls:["RCD缓冲是有损耗的（电容储能主要耗在Rs上）。","Ds应选快恢复二极管。"],
+mnemonic:"电容降du/dt、电阻限电流尖峰、二极管让关断时电容直连。",
+exampleA:{
+ diff:"★",
+ question:"RCD关断缓冲电路中，电阻Rs和二极管Ds各起什么作用？",
+ steps:[
+  {t:"Rs", r:"减小开关管开通时缓冲电容放电的电流尖峰。"},
+  {t:"Ds", r:"关断时Ds导通，使电容Cs直接并联在开关管两端，减缓电压上升率（削弱Rs对关断缓冲的负面影响）。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"RCD缓冲电路为什么是有损耗的？损耗耗在哪里？",
+ solution:[
+  {t:"结论", r:"缓冲电容Cs储存的能量主要消耗在缓冲电阻Rs上，故RCD缓冲电路是有损耗的（不属于无损缓冲）。"}
+ ]
+}
+},
+{
+id:"n43", name:"RLD开通缓冲电路与无损缓冲", chapter:"ch8", importance:"了解", kind:"概念",
+questionType:["选择","简答"],
+formulas:[],
+symbols:[],
+conditions:["开通缓冲：与关断缓冲对偶，由串联电感Ls限制开通电流上升率dic/dt（RLD缓冲电路）。","开通缓冲目的：限制dic/dt，电感储能释放。","无损缓冲电路：利用谐振（LC）把缓冲能量回馈到输入电源，不消耗在电阻上。"],
+intuition:["关断时电压冲得快，用电容缓冲；开通时电流冲得快，用电感缓冲（对偶）。","普通缓冲把能量烧在电阻上（有损），无损缓冲用LC谐振把能量“送回去”，不白烧。"],
+pitfalls:["开通缓冲用电感（限di/dt），关断缓冲用电容（限du/dt），二者对偶。","无损缓冲与有损RCD/RLD缓冲的区别在于能量是否回馈。"],
+mnemonic:"开通串电感限di/dt，关断并电容限du/dt；无损=能量回馈。",
+exampleA:{
+ diff:"★",
+ question:"开通缓冲电路用什么元件？目的是什么？",
+ steps:[
+  {t:"元件与目的", r:"用串联电感Ls，目的是限制开关管开通电流上升率dic/dt，并释放电感储能。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"无损缓冲电路与RCD缓冲电路的根本区别是什么？",
+ solution:[
+  {t:"区别", r:"无损缓冲电路利用谐振把缓冲能量回馈到输入电源，不消耗在电阻上；而RCD缓冲电路把能量消耗在缓冲电阻上，是有损耗的。"}
+ ]
+}
+},
+{
+id:"n44", name:"PWM与PFM调制方式", chapter:"ch9", importance:"常考", kind:"概念",
+questionType:["选择","简答"],
+formulas:[],
+symbols:[],
+conditions:["PWM（脉冲宽度调制）：开关频率f(Ts)不变，导通时间Ton（或Toff）变化。","PFM（脉冲频率调制）：Ton（或Toff）不变，开关频率f(Ts)变化。","PWM：结构简单、频率固定、易于实现，是常用控制方法。","PFM：瞬态性能好、频率变化、轻载效率高。"],
+intuition:["调“宽”还是调“频”：PWM固定频率改脉冲宽度，PFM固定宽度改频率。","PWM因为频率固定、电磁兼容好设计，最常用；PFM轻载时能降频省开关损耗、效率高。"],
+pitfalls:["PWM是调宽度（频率不变），PFM是调频率（宽度不变），别搞反。","PFM频率变化，滤波/EMI设计较复杂。"],
+mnemonic:"PWM定频调宽，PFM定宽调频。",
+exampleA:{
+ diff:"★",
+ question:"PWM与PFM两种占空比调节方式的区别是什么？",
+ steps:[
+  {t:"PWM", r:"开关频率f(Ts)不变，导通时间Ton（或Toff）变化。"},
+  {t:"PFM", r:"导通时间Ton（或Toff）不变，开关频率f(Ts)变化。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"PWM与PFM各有什么优缺点？",
+ solution:[
+  {t:"结论", r:"PWM结构简单、频率固定、易于实现，是常用控制方法；PFM瞬态性能好、频率变化、轻载效率高。"}
+ ]
+}
+},
+{
+id:"n45", name:"SG3525集成PWM控制器", chapter:"ch9", importance:"次常考", kind:"概念",
+questionType:["选择","简答"],
+formulas:[
+ {label:"PWM脉冲频率", tex:"f_{PWM}=\\dfrac{1}{2}f_{osc}\\;(\\text{振荡器频率的一半})"}
+],
+symbols:[
+ {sym:"f_{osc}", name:"振荡器频率", unit:"Hz", range:"由RT、CT决定"},
+ {sym:"f_{PWM}", name:"PWM脉冲频率", unit:"Hz", range:"fosc/2"}
+],
+conditions:["SG3525是完整的脉冲宽度调制控制电路，具备时钟外同步、死区调节、PWM锁存器与输出级。","主要组成：基准电压源（5.1V）、振荡器（外接RT、CT产生锯齿波）、误差放大器、PWM比较器及锁存器、分相器（T触发器）、欠压封锁、输出控制。"],
+intuition:["SG3525把“锯齿波振荡器+误差放大+比较器+分相”全集成在一个芯片里，外接几个元件就能出两路带死区的PWM驱动。","分相器把PWM脉冲交替分给A、B两路，所以每路频率是振荡器的一半。"],
+pitfalls:["PWM脉冲频率=振荡器频率的一半（分相器作用）。","SG3525输出低电平有效，欠压（低于8V）时封锁输出。"],
+mnemonic:"SG3525集成PWM：基准+振荡+误差放大+比较器+分相。",
+exampleA:{
+ diff:"★",
+ question:"SG3525集成PWM控制器主要由哪些部分组成？",
+ steps:[
+  {t:"组成", r:"基准电压源、振荡器、误差放大器、PWM比较器及锁存器、分相器、欠压封锁、输出控制等。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"SG3525的PWM脉冲频率与振荡器频率是什么关系？",
+ solution:[
+  {t:"关系", r:"分相器由T触发器构成，将PWM脉冲交替分配给两路输出，故PWM脉冲频率=振荡器频率的一半。"}
+ ]
+}
+},
+{
+id:"n46", name:"电压型与电流型闭环控制", chapter:"ch9", importance:"常考", kind:"概念",
+questionType:["选择","简答"],
+formulas:[],
+symbols:[],
+conditions:["电压型闭环控制：将电压误差经误差放大器后与锯齿波比较生成脉冲，单闭环负反馈，简单、抗干扰强，但响应慢。","电流型-峰值电流控制：电压误差放大器+电流峰值比较器，全状态反馈，响应快、方便限流。","电流型-平均电流控制：电压误差放大器+电流误差放大器，精度高、无需斜坡补偿、噪声抑制好。"],
+intuition:["电压型只看输出电压“事后补”，响应慢；电流型把电感电流也纳入反馈“实时盯”，响应快。","峰值电流控制逐脉冲检测电流、天然限流；平均电流控制取电流平均值、精度高。"],
+pitfalls:["电压型单闭环响应慢；电流型双闭环响应快。","峰值电流控制需斜坡补偿（占空比>0.5时不稳定），平均电流控制无需额外斜坡补偿。"],
+mnemonic:"电压型慢、电流型快；峰值需补偿、平均免补偿。",
+exampleA:{
+ diff:"★",
+ question:"电压型闭环控制与电流型闭环控制的主要区别是什么？",
+ steps:[
+  {t:"区别", r:"电压型只反馈输出电压（单闭环），结构简单但响应慢；电流型在电压环基础上增加电流反馈（双闭环），响应速度快。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"峰值电流控制与平均电流控制各有什么特点？",
+ solution:[
+  {t:"峰值电流控制", r:"全状态反馈、对输入电压变化响应快，逐个脉冲检测和调节电流、方便限流，但需斜坡补偿。"},
+  {t:"平均电流控制", r:"提高电流控制精度，无需额外斜坡补偿，噪声抑制能力好。"}
+ ]
+}
+}
+],
+edges: [
+{
+id:"e01", source:"n01", target:"n02", type:"条件补充",
+relation:"电力电子技术的定义指出其核心是“对电能的变换”，而变换器分类正是按输入/输出电能形式（交直流）划分的，定义是分类的总纲。",
+order:"先理解定义（变换电能），再按输入输出交直流形式记忆四类变换器。",
+example:{
+ diff:"★",
+ question:"结合电力电子技术的定义，说明直流变换器、逆变器、整流器、交交变频器分别完成什么变换。",
+ steps:[
+  {t:"定义", r:"电力电子技术利用功率半导体器件对电能（电压、电流、频率、波形）进行高效变换。", uses:["n01"]},
+  {t:"四类变换器", r:"DC-DC直流变换器；DC-AC逆变器；AC-DC整流器；AC-AC交交变频器。", uses:["n02"]}
+ ]
+}
+},
+{
+id:"e02", source:"n02", target:"n03", type:"条件补充",
+relation:"各类变换器（分类中的任何一种）内部都由控制电路、驱动电路和主电路组成，分类回答“变什么”，系统组成回答“靠什么变”。",
+order:"先按分类确定变换器类型，再深入其系统组成。",
+example:{
+ diff:"★",
+ question:"以一台Buck直流变换器为例，说明它属于哪类变换器、由哪几部分组成。",
+ steps:[
+  {t:"分类", r:"Buck是直流变换器（DC-DC），将一种直流电转换成另一种直流电。", uses:["n02"]},
+  {t:"组成", r:"由控制电路、驱动电路和以电力电子器件为核心的主电路组成。", uses:["n03"]}
+ ]
+}
+},
+{
+id:"e03", source:"n04", target:"n06", type:"特例/推广",
+relation:"晶闸管是“半控型”器件的代表，器件按可控性的三分（不可控/半控/全控）中，晶闸管属于半控型这一类。",
+order:"先按可控性对器件分类，再具体掌握晶闸管（半控型）的导通/关断条件。",
+example:{
+ diff:"★",
+ question:"为什么晶闸管被归为半控型器件，而BJT、MOSFET、IGBT是全控型？",
+ steps:[
+  {t:"分类依据", r:"按可控性：不可控（二极管）、半控型（晶闸管）、全控型（BJT/MOSFET/IGBT）。", uses:["n04"]},
+  {t:"晶闸管", r:"晶闸管只能通过门极控制开通、无法控制关断，故为半控型。", uses:["n06"]}
+ ]
+}
+},
+{
+id:"e04", source:"n06", target:"n07", type:"条件补充",
+relation:"晶闸管导通后流过电流，选额定电流时要依据导通电流的有效值按有效值相等原则折算，导通条件是选管的前提。",
+order:"先确认晶闸管导通（uAK>0、uGK>0），再按实际波形有效值选额定电流。",
+example:{
+ diff:"★★",
+ question:"某晶闸管正常触发导通，流过幅值100A、占空比0.5的矩形电流，取安全系数2，应选多大额定电流？",
+ steps:[
+  {t:"导通", r:"满足uAK>0、uGK>0，晶闸管触发导通。", uses:["n06"]},
+  {t:"选额定电流", r:"\\(I_{rms}=100\\sqrt{0.5}=70.7\\text{A}\\)，\\(I_T=2\\times\\dfrac{70.7}{1.57}=90\\text{A}\\)，取100A。", uses:["n07"]}
+ ]
+}
+},
+{
+id:"e05", source:"n05", target:"n06", type:"特例/推广",
+relation:"晶闸管可看作在功率二极管基础上增加一个门极（四层PNPN结构），其反向阻断特性与二极管相似，但多出可控导通能力。",
+order:"先掌握二极管PN结单向导电与反向恢复，再理解晶闸管“可控的单向开关”。",
+example:{
+ diff:"★",
+ question:"从结构上说明晶闸管与功率二极管的联系与区别。",
+ steps:[
+  {t:"二极管", r:"功率二极管由一个面积较大的PN结构成，单向导电。", uses:["n05"]},
+  {t:"晶闸管", r:"晶闸管为四层PNPN结构，比二极管多一个门极，可实现可控导通。", uses:["n06"]}
+ ]
+}
+},
+{
+id:"e06", source:"n08", target:"n09", type:"对偶/对照",
+relation:"BJT是电流驱动型、有二次击穿、开关慢；MOSFET是电压驱动型、无二次击穿、开关快，二者是一对互补的全控器件。",
+order:"按驱动信号（电流/电压）和是否二次击穿对照记忆两者差异。",
+example:{
+ diff:"★",
+ question:"从驱动方式和二次击穿角度比较BJT与MOSFET。",
+ steps:[
+  {t:"BJT", r:"电流驱动型、驱动功率大、存在二次击穿问题。", uses:["n08"]},
+  {t:"MOSFET", r:"电压驱动型、驱动功率小、无二次击穿、开关速度快。", uses:["n09"]}
+ ]
+}
+},
+{
+id:"e07", source:"n09", target:"n10", type:"特例/推广",
+relation:"IGBT在输入侧采用MOSFET的栅极结构（电压驱动），输出侧采用BJT（导通压降低），是MOSFET的“升级组合”。",
+order:"先掌握MOSFET电压驱动、开关快，再理解IGBT=MOSFET栅极+BJT输出。",
+example:{
+ diff:"★",
+ question:"IGBT如何结合了MOSFET和BJT的优点？",
+ steps:[
+  {t:"MOSFET部分", r:"栅极电压控制、驱动简单、开关速度快。", uses:["n09"]},
+  {t:"BJT部分", r:"输出侧PNP晶体管，导通压降低。", uses:["n10"]}
+ ]
+}
+},
+{
+id:"e08", source:"n11", target:"n12", type:"联立使用",
+relation:"控制角α是单相桥式全控整流电阻负载公式Ud=0.9U2(1+cosα)/2的自变量，理解控制角是套公式的前提。",
+order:"先明确α、θ、移相范围定义，再代入Ud公式计算。",
+example:{
+ diff:"★★",
+ question:"单相桥式全控整流带电阻负载，U2=100V、α=60°，求Ud及导通角θ。",
+ steps:[
+  {t:"控制角与导通角", r:"α=60°，纯阻负载 \\(\\theta=180^{\\circ}-60^{\\circ}=120^{\\circ}\\)。", uses:["n11"]},
+  {t:"电压", r:"\\(U_d=0.9\\times100\\times\\dfrac{1+\\cos60^{\\circ}}{2}=67.5\\ \\text{V}\\)。", uses:["n12"]}
+ ]
+}
+},
+{
+id:"e09", source:"n12", target:"n13", type:"特例/推广",
+relation:"单相桥式全控整流在电阻负载与（大）电感负载下公式不同：电阻负载Ud=0.9U2(1+cosα)/2，大电感负载Ud=0.9U2cosα。",
+order:"先判断负载类型（电阻/大电感），再选用对应公式。",
+example:{
+ diff:"★★",
+ question:"单相桥式全控整流，U2=100V、α=30°。分别求电阻负载与大电感负载下的Ud。",
+ steps:[
+  {t:"电阻负载", r:"\\(U_d=0.9\\times100\\times\\dfrac{1+\\cos30^{\\circ}}{2}=83.9\\ \\text{V}\\)。", uses:["n12"]},
+  {t:"大电感负载", r:"\\(U_d=0.9\\times100\\times\\cos30^{\\circ}=77.9\\ \\text{V}\\)。", uses:["n13"]}
+ ]
+}
+},
+{
+id:"e10", source:"n13", target:"n15", type:"特例/推广",
+relation:"三相桥式全控整流是单相桥式全控整流在三相下的推广，Ud系数由0.9U2变为2.34U2（相电压）。",
+order:"先掌握单相桥式整流，再推广到三相桥式（多相整流）。",
+example:{
+ diff:"★★",
+ question:"比较单相桥式全控（大电感）与三相桥式全控（大电感）的Ud公式系数。",
+ steps:[
+  {t:"单相", r:"\\(U_d=0.9U_2\\cos\\alpha\\)。", uses:["n13"]},
+  {t:"三相", r:"\\(U_d=2.34U_2\\cos\\alpha\\)（U2为相电压）。", uses:["n15"]}
+ ]
+}
+},
+{
+id:"e11", source:"n14", target:"n15", type:"特例/推广",
+relation:"三相桥式全控整流由共阴极、共阳极两组三相半波电路串联组成，其Ud是三相半波的2倍（2.34=2×1.17）。",
+order:"先掌握三相半波（1.17U2），再理解三相桥=两组三相半波串联（2.34U2）。",
+example:{
+ diff:"★★",
+ question:"为什么三相桥式全控整流电路的Ud系数（2.34U2）是三相半波（1.17U2）的2倍？",
+ steps:[
+  {t:"三相半波", r:"共阴极三相半波 \\(U_{d1}=1.17U_2\\cos\\alpha\\)。", uses:["n14"]},
+  {t:"三相桥", r:"三相桥=共阴极+共阳极两组三相半波串联，\\(U_d=2.34U_2\\cos\\alpha\\)。", uses:["n15"]}
+ ]
+}
+},
+{
+id:"e12", source:"n15", target:"n16", type:"条件补充",
+relation:"三相桥式全控整流考虑变压器漏抗后，输出整流电压平均值要减去换相压降ΔUd=3XBId/π。",
+order:"先算理想Ud=2.34U2cosα，再减ΔUd得实际Ud。",
+example:{
+ diff:"★★",
+ question:"三相桥式全控整流大电感负载，U2=100V、α=0、XB=0.3Ω、Id=100A，求考虑漏抗后的实际Ud。",
+ steps:[
+  {t:"理想Ud", r:"\\(U_{d0}=2.34\\times100\\times\\cos0^{\\circ}=234\\ \\text{V}\\)。", uses:["n15"]},
+  {t:"换相压降", r:"\\(\\Delta U_d=\\dfrac{3\\times0.3\\times100}{\\pi}=28.6\\ \\text{V}\\)。", uses:["n16"]},
+  {t:"实际Ud", r:"\\(U_d=234-28.6=205.4\\ \\text{V}\\)。"}
+ ]
+}
+},
+{
+id:"e13", source:"n15", target:"n17", type:"条件补充",
+relation:"三相桥式全控整流电路（晶闸管整流）既可整流也可有源逆变，满足一定条件时从整流状态转化为逆变状态。",
+order:"先掌握三相桥整流，再理解其有源逆变条件（π/2<α<π且ED反极性且ED>ud）。",
+example:{
+ diff:"★★",
+ question:"三相桥式全控整流电路在什么条件下可从整流转为有源逆变？",
+ steps:[
+  {t:"电路基础", r:"三相桥式全控整流电路本身是可逆的（晶闸管相控）。", uses:["n15"]},
+  {t:"逆变条件", r:"内部条件π/2<α<π；外部条件ED反极性且ED>ud。", uses:["n17"]}
+ ]
+}
+},
+{
+id:"e14", source:"n13", target:"n18", type:"特例/推广",
+relation:"单相桥式半控整流电路是单相桥式全控整流的简化（一对晶闸管换成二极管），电阻负载下Ud公式与全控相同。",
+order:"先掌握单相全控电阻负载公式，再理解半控（简化）与失控现象。",
+example:{
+ diff:"★★",
+ question:"单相桥式半控整流电阻负载，U2=100V、α=60°，求Ud。",
+ steps:[
+  {t:"全控公式", r:"半控电阻负载与全控桥电阻负载公式相同。", uses:["n13"]},
+  {t:"计算", r:"\\(U_d=0.9\\times100\\times\\dfrac{1+\\cos60^{\\circ}}{2}=67.5\\ \\text{V}\\)。", uses:["n18"]}
+ ]
+}
+},
+{
+id:"e15", source:"n19", target:"n20", type:"推导/变形",
+relation:"Buck变换器CCM电压比Uo=DyUin就是用电感伏秒平衡原理推导出来的。",
+order:"写导通/关断两阶段电感电压→伏秒平衡联立→解出Uo=DyUin。",
+example:{
+ diff:"★★★",
+ question:"用伏秒平衡推导Buck变换器（CCM）的电压比Uo=DyUin，并求Uin=48V、Dy=0.5时的Uo。",
+ steps:[
+  {t:"伏秒平衡", r:"导通(uL=Uin−Uo)Ton = 关断(uL=−Uo)Toff。", uses:["n19"]},
+  {t:"解得", r:"\\(U_o=D_yU_{in}\\)。", uses:["n20"]},
+  {t:"代入", r:"\\(U_o=0.5\\times48=24\\ \\text{V}\\)。"}
+ ]
+}
+},
+{
+id:"e16", source:"n19", target:"n21", type:"推导/变形",
+relation:"Boost变换器CCM电压比Uo=Uin/(1−Dy)同样由电感伏秒平衡推导得到。",
+order:"导通(uL=Uin)Ton = 关断(uL=Uin−Uo)Toff → 解出Uo=Uin/(1−Dy)。",
+example:{
+ diff:"★★",
+ question:"用伏秒平衡推导Boost变换器（CCM）的电压比，并求Uin=24V、Dy=0.5时的Uo。",
+ steps:[
+  {t:"伏秒平衡", r:"导通期间uL=Uin，关断期间uL=Uin−Uo，\\(U_{in}T_{on}=(U_o-U_{in})T_{off}\\)。", uses:["n19"]},
+  {t:"解得", r:"\\(U_o=\\dfrac{U_{in}}{1-D_y}\\)。", uses:["n21"]},
+  {t:"代入", r:"\\(U_o=\\dfrac{24}{1-0.5}=48\\ \\text{V}\\)。"}
+ ]
+}
+},
+{
+id:"e17", source:"n20", target:"n21", type:"对偶/对照",
+relation:"Buck与Boost相互对偶：交换输入输出位置并交换开关管与二极管位置，即可由Buck得到Boost。",
+order:"从Buck出发，把输入输出对调、开关管二极管对调，得到Boost。",
+example:{
+ diff:"★★",
+ question:"说明Buck与Boost变换器的对偶关系，并对比其电压比与电压应力。",
+ steps:[
+  {t:"对偶关系", r:"Buck与Boost互为对偶（交换输入输出、交换开关管二极管）。", uses:["n20"]},
+  {t:"电压比对比", r:"Buck \\(U_o=D_yU_{in}\\)；Boost \\(U_o=U_{in}/(1-D_y)\\)，开关管电压应力分别为Uin与Uo。", uses:["n21"]}
+ ]
+}
+},
+{
+id:"e18", source:"n20", target:"n22", type:"特例/推广",
+relation:"Buck-Boost变换器由Buck与Boost级联并简化得到，兼有降压和升压能力。",
+order:"Buck与Boost级联→简化→Buck-Boost。",
+example:{
+ diff:"★★",
+ question:"Buck-Boost变换器是如何由Buck和Boost得到的？其输出电压极性如何？",
+ steps:[
+  {t:"来源", r:"Buck变换器与Boost变换器级联并简化得到Buck-Boost。", uses:["n20"]},
+  {t:"特性", r:"\\(U_o=-\\dfrac{D_y}{1-D_y}U_{in}\\)，可升可降、输出反极性。", uses:["n22"]}
+ ]
+}
+},
+{
+id:"e19", source:"n21", target:"n22", type:"特例/推广",
+relation:"Buck-Boost（由Buck+Boost级联）与Boost一样可用于升降压，但Buck-Boost输出反极性、可升可降。",
+order:"对比Boost（只能升压）与Buck-Boost（可升可降但反极性）。",
+example:{
+ diff:"★★",
+ question:"比较Boost与Buck-Boost变换器的电压比和输出极性。",
+ steps:[
+  {t:"Boost", r:"\\(U_o=U_{in}/(1-D_y)\\)，只能升压、输出正极性。", uses:["n21"]},
+  {t:"Buck-Boost", r:"\\(U_o=-D_yU_{in}/(1-D_y)\\)，可升可降、输出反极性。", uses:["n22"]}
+ ]
+}
+},
+{
+id:"e20", source:"n20", target:"n23", type:"条件补充",
+relation:"Buck变换器在CCM下Uo=DyUin，在DCM下Uo还与负载电流有关，工作模式是使用该公式的前提。",
+order:"先判断CCM/DCM/CRM，再选用对应关系。",
+example:{
+ diff:"★★",
+ question:"Buck变换器CCM与DCM下，输出电压与负载电流的关系有何不同？",
+ steps:[
+  {t:"Buck基础", r:"Buck电压比Uo=DyUin（CCM）。", uses:["n20"]},
+  {t:"模式差异", r:"CCM下Uo只与Dy有关；DCM下Uo还与输出电流Io有关。", uses:["n23"]}
+ ]
+}
+},
+{
+id:"e21", source:"n24", target:"n20", type:"联立使用",
+relation:"六种非隔离变换器的电压比汇总中，Buck的电压比是Dy，是所有变换器电压比比较的基准。",
+order:"先记Buck电压比Dy，再记其余五种（1/(1−Dy)、±Dy/(1−Dy)）。",
+example:{
+ diff:"★★",
+ question:"写出Buck、Boost、Buck-Boost、Cuk、Zeta、SEPIC六种变换器的电压比。",
+ steps:[
+  {t:"Buck基准", r:"Buck：\\(U_o/U_{in}=D_y\\)。", uses:["n20"]},
+  {t:"其余", r:"Boost：1/(1−Dy)；Buck-Boost、Cuk：−Dy/(1−Dy)；Zeta、SEPIC：Dy/(1−Dy)。", uses:["n24"]}
+ ]
+}
+},
+{
+id:"e22", source:"n25", target:"n20", type:"条件补充",
+relation:"Buck变换器的滤波电感量、滤波电容量设计依据电感电流脉动和输出电压纹波公式，是Buck电路的工程实现。",
+order:"先确定Buck电压比与占空比，再按脉动/纹波公式设计L、C。",
+example:{
+ diff:"★★",
+ question:"Buck变换器Uo=24V、fs=100kHz、Lf=100μH、Dy=0.5，求电感电流脉动量。",
+ steps:[
+  {t:"Buck参数", r:"Uo=24V、Dy=0.5（Buck电压比关系）。", uses:["n20"]},
+  {t:"电感脉动", r:"\\(\\Delta I_{Lf}=\\dfrac{24\\times(1-0.5)\\times10\\mu s}{100\\mu H}=1.2\\ \\text{A}\\)。", uses:["n25"]}
+ ]
+}
+},
+{
+id:"e23", source:"n26", target:"n20", type:"特例/推广",
+relation:"正激变换器本质上是一个隔离型Buck变换器，其输出电压关系Uo=DyUin/K是在Buck基础上引入变压器变比K得到的。",
+order:"先掌握Buck（Uo=DyUin），再套入变压器变比K=Np/Ns得到正激电压关系。",
+example:{
+ diff:"★★",
+ question:"正激变换器Uin=300V、K=Np/Ns=6、Dy=0.4，求输出电压，并说明与Buck的联系。",
+ steps:[
+  {t:"Buck基础", r:"Buck：\\(U_o=D_yU_{in}\\)。", uses:["n20"]},
+  {t:"正激（隔离型Buck）", r:"\\(U_o=\\dfrac{D_y}{K}U_{in}=\\dfrac{0.4}{6}\\times300=20\\ \\text{V}\\)。", uses:["n26"]}
+ ]
+}
+},
+{
+id:"e24", source:"n27", target:"n22", type:"特例/推广",
+relation:"反激变换器是隔离型Buck-Boost变换器，CCM下电压比Uo=Dy/(1−Dy)·Ns/Np·Uin与Buck-Boost同源（Np=Ns时完全一致）。",
+order:"先掌握Buck-Boost电压比，再引入变压器变比得到反激。",
+example:{
+ diff:"★★",
+ question:"反激变换器Uin=100V、Np/Ns=2、Dy=0.5，求CCM下的输出电压。",
+ steps:[
+  {t:"Buck-Boost基础", r:"\\(U_o=-\\dfrac{D_y}{1-D_y}U_{in}\\)（隔离型再乘Ns/Np）。", uses:["n22"]},
+  {t:"反激", r:"\\(U_o=\\dfrac{0.5}{1-0.5}\\times\\dfrac{1}{2}\\times100=50\\ \\text{V}\\)。", uses:["n27"]}
+ ]
+}
+},
+{
+id:"e25", source:"n26", target:"n27", type:"对偶/对照",
+relation:"正激是隔离型Buck（变压器传能量、单向磁化、需复位），反激是隔离型Buck-Boost（耦合电感储能、磁芯留气隙），二者是对照。",
+order:"对比正激（隔离Buck）与反激（隔离Buck-Boost）的能量传递方式。",
+example:{
+ diff:"★★",
+ question:"比较正激与反激变换器在能量传递方式和磁芯上的区别。",
+ steps:[
+  {t:"正激", r:"隔离型Buck，Q导通时变压器直接传递能量，单向磁化需磁复位。", uses:["n26"]},
+  {t:"反激", r:"隔离型Buck-Boost，Q导通时耦合电感储能、Q关断时释放，磁芯须留气隙。", uses:["n27"]}
+ ]
+}
+},
+{
+id:"e26", source:"n28", target:"n29", type:"特例/推广",
+relation:"推挽、半桥、全桥都是“双管交错”的隔离型Buck变换器，区别在输入侧结构（推挽/半桥/全桥）决定原边电压幅值。",
+order:"先掌握推挽（原边Uin），再对比半桥（Uin/2）、全桥（Uin）。",
+example:{
+ diff:"★★",
+ question:"比较推挽、半桥、全桥变换器原边电压幅值与开关管电压应力。",
+ steps:[
+  {t:"推挽", r:"原边电压幅值Uin，开关管电压应力2Uin。", uses:["n28"]},
+  {t:"半桥/全桥", r:"半桥原边Uin/2、全桥Uin；开关管电压应力均为Uin。", uses:["n29"]}
+ ]
+}
+},
+{
+id:"e27", source:"n30", target:"n29", type:"条件补充",
+relation:"在五种隔离型Buck类变换器的比较中，半桥/全桥开关管电压应力为Uin（适合高压输入），其输出功率随开关管数量增加而增大。",
+order:"先掌握半桥/全桥特性，再放到五种变换器比较框架中选型。",
+example:{
+ diff:"★★",
+ question:"为什么半桥、全桥变换器适用于输入电压较高的场合？全桥为何输出功率最大？",
+ steps:[
+  {t:"半桥/全桥", r:"开关管电压应力等于输入电压Uin（适合高压）。", uses:["n29"]},
+  {t:"比较结论", r:"五种变换器开关管计算功率之和相同，全桥开关管数量最多（4只），输出功率最大。", uses:["n30"]}
+ ]
+}
+},
+{
+id:"e28", source:"n31", target:"n29", type:"条件补充",
+relation:"推挽/半桥/全桥变换器的副边整流电路可选全波整流或全桥整流，整流方式影响二极管电压应力与损耗。",
+order:"先掌握半桥/全桥拓扑，再选择副边整流方式（全波低压/全桥高压）。",
+example:{
+ diff:"★★",
+ question:"半桥变换器副边分别采用全波与全桥整流时，整流二极管电压应力有何区别？",
+ steps:[
+  {t:"电路基础", r:"半桥变换器副边整流电路（全波或全桥）。", uses:["n29"]},
+  {t:"电压应力", r:"全波整流二极管电压应力为原边折算到副边电压的2倍；全桥整流为其1倍（全波的一半）。", uses:["n31"]}
+ ]
+}
+},
+{
+id:"e29", source:"n32", target:"n33", type:"条件补充",
+relation:"电压型逆变器的输出电压需要PWM（冲量等效）技术来调制成所需波形，PWM是电压型逆变器最常用的控制手段。",
+order:"先确定逆变器类型（电压型），再用PWM/SPWM调制输出电压。",
+example:{
+ diff:"★★",
+ question:"电压型逆变器如何通过PWM技术获得正弦输出电压？",
+ steps:[
+  {t:"电压型逆变器", r:"直流侧为电压源，输出为脉冲电压。", uses:["n32"]},
+  {t:"PWM原理", r:"按冲量等效原理，用宽度受调的脉冲序列等效正弦波（SPWM），经滤波得正弦输出。", uses:["n33"]}
+ ]
+}
+},
+{
+id:"e30", source:"n33", target:"n34", type:"推导/变形",
+relation:"SPWM载波调制是冲量等效原理（PWM）的具体实现：用正弦调制波与三角载波比较得到宽度按正弦规律变化的脉冲。",
+order:"先理解冲量等效（面积等效），再用载波交截法生成SPWM。",
+example:{
+ diff:"★★",
+ question:"如何用载波调制法生成SPWM波？",
+ steps:[
+  {t:"冲量等效", r:"面积（冲量）相等的窄脉冲加在惯性环节上效果基本相同。", uses:["n33"]},
+  {t:"载波调制", r:"正弦调制波与三角载波相交，在交点控制器件通断，得到宽度正比于信号波幅值的SPWM脉冲。", uses:["n34"]}
+ ]
+}
+},
+{
+id:"e31", source:"n34", target:"n36", type:"对偶/对照",
+relation:"把逆变器的SPWM控制技术反过来用于整流电路就得到PWM整流，二者是“逆变”与“整流”的一对对偶应用。",
+order:"先掌握SPWM调制，再将其移植到整流电路（PWM整流、单位功率因数）。",
+example:{
+ diff:"★★",
+ question:"PWM整流电路与SPWM逆变电路有何联系？",
+ steps:[
+  {t:"SPWM逆变", r:"用SPWM控制逆变桥，输出正弦电压。", uses:["n34"]},
+  {t:"PWM整流", r:"把SPWM控制技术用于整流电路，使输入电流接近正弦且与电压同相、功率因数≈1。", uses:["n36"]}
+ ]
+}
+},
+{
+id:"e32", source:"n32", target:"n35", type:"条件补充",
+relation:"电流型逆变器输出的是电流方波，需用傅里叶分解求基波和谐波，是电流型逆变器区别于电压型的关键分析。",
+order:"先区分电压型/电流型，再对电流型输出电流方波做傅里叶分析。",
+example:{
+ diff:"★★",
+ question:"三相电流型逆变器直流侧电流Id=100A，求输出相电流基波幅值及谐波次数。",
+ steps:[
+  {t:"电流型逆变器", r:"直流侧为电流源，输出为电流方波。", uses:["n32"]},
+  {t:"傅里叶分析", r:"\\(I_{1m}=\\dfrac{2\\sqrt{3}}{\\pi}\\times100=110\\text{A}\\)；只含5、7、11次谐波。", uses:["n35"]}
+ ]
+}
+},
+{
+id:"e33", source:"n37", target:"n06", type:"条件补充",
+relation:"单相交流调压电路由两只晶闸管反并联构成，晶闸管的移相导通特性是实现交流调压的基础。",
+order:"先掌握晶闸管导通/关断条件，再理解反并联调压的移相控制。",
+example:{
+ diff:"★★",
+ question:"单相交流调压电路中两只晶闸管如何工作实现调压？",
+ steps:[
+  {t:"晶闸管", r:"晶闸管uAK>0、uGK>0时触发导通。", uses:["n06"]},
+  {t:"交流调压", r:"正半周触发一只、负半周触发另一只（反并联），移相控制α调节输出电压有效值。", uses:["n37"]}
+ ]
+}
+},
+{
+id:"e34", source:"n37", target:"n38", type:"对偶/对照",
+relation:"交流调压是相位控制（每半周调α），交流调功是周波控制（整周期通断调平均功率），电路形式相同、控制方式不同。",
+order:"对比相位控制（调压）与周波控制（调功）两种控制方式。",
+example:{
+ diff:"★★",
+ question:"交流调压电路与交流调功电路的控制方式有何不同？",
+ steps:[
+  {t:"交流调压", r:"在每半个周波内控制晶闸管开通相位，调节输出电压有效值（相位控制）。", uses:["n37"]},
+  {t:"交流调功", r:"以交流电周期为单位控制通断，改变通态/断态周期比，调节平均功率（周波控制）。", uses:["n38"]}
+ ]
+}
+},
+{
+id:"e35", source:"n37", target:"n40", type:"特例/推广",
+relation:"三相交流调压电路是三个单相交流调压电路的组合（三相互错120°），单相调压分析结论是其基础。",
+order:"先掌握单相交流调压，再推广到三相（星形/三角形联结）。",
+example:{
+ diff:"★★",
+ question:"三相交流调压电路与单相交流调压电路有何联系？三相三线移相范围是多少？",
+ steps:[
+  {t:"单相基础", r:"单相交流调压靠晶闸管移相调节电压。", uses:["n37"]},
+  {t:"三相推广", r:"三相由三个单相调压组合、错开120°；三相三线星形移相范围0°~150°。", uses:["n40"]}
+ ]
+}
+},
+{
+id:"e36", source:"n39", target:"n17", type:"条件补充",
+relation:"交交变频电路的每组变流器在工作时处于整流或逆变状态，其整流/逆变切换遵循有源逆变的原理。",
+order:"先理解有源逆变的整流/逆变状态划分，再理解交交变频的正反组工作。",
+example:{
+ diff:"★★",
+ question:"交交变频电路的正组、反组在工作时如何区分整流与逆变状态？",
+ steps:[
+  {t:"有源逆变基础", r:"变流器输出负压（π/2<α<π）时处于逆变状态。", uses:["n17"]},
+  {t:"交交变频", r:"uo与io同向时整流、反向时逆变；哪组工作由io方向决定。", uses:["n39"]}
+ ]
+}
+},
+{
+id:"e37", source:"n41", target:"n42", type:"条件补充",
+relation:"为减小开关管关断时的电压上升率（从而减小关断损耗），在开关管两端加RCD关断缓冲电路。",
+order:"先理解开关损耗/硬开关的成因，再加RCD缓冲减小关断损耗。",
+example:{
+ diff:"★★",
+ question:"RCD关断缓冲电路是如何减小开关管关断损耗的？",
+ steps:[
+  {t:"开关损耗", r:"关断时电压电流交叠区产生关断损耗，du/dt大。", uses:["n41"]},
+  {t:"RCD缓冲", r:"关断时Ds导通、Cs直接并联在开关管两端，减缓电压上升率，减小关断损耗。", uses:["n42"]}
+ ]
+}
+},
+{
+id:"e38", source:"n42", target:"n43", type:"对偶/对照",
+relation:"关断缓冲用并联电容限du/dt（RCD），开通缓冲用串联电感限di/dt（RLD），二者对偶；无损缓冲进一步把能量回馈。",
+order:"对照关断缓冲（电容/RCD）与开通缓冲（电感/RLD）的对偶关系。",
+example:{
+ diff:"★★",
+ question:"关断缓冲与开通缓冲在元件和目的上有何对偶关系？",
+ steps:[
+  {t:"关断缓冲（RCD）", r:"并联电容Cs，限制关断du/dt，减小关断损耗。", uses:["n42"]},
+  {t:"开通缓冲（RLD）", r:"串联电感Ls，限制开通di/dt，减小开通损耗。", uses:["n43"]}
+ ]
+}
+},
+{
+id:"e39", source:"n41", target:"n20", type:"条件补充",
+relation:"以Buck电路为例分析开关管开通/关断特性，开关损耗与硬开关问题普遍存在于Buck等直流变换器中。",
+order:"以Buck电路为对象，分析开关管开关过程中电压电流交叠与缓冲需求。",
+example:{
+ diff:"★★",
+ question:"以Buck电路为例，说明开关管开通/关断过程中开关损耗的产生。",
+ steps:[
+  {t:"Buck电路", r:"Buck电路开关管Q与续流二极管D交替工作。", uses:["n20"]},
+  {t:"开关损耗", r:"Q开通/关断时ic与uce存在交叠区，产生开通、关断损耗，且硬开关大di/dt、du/dt。", uses:["n41"]}
+ ]
+}
+},
+{
+id:"e40", source:"n44", target:"n45", type:"特例/推广",
+relation:"SG3525是PWM方式的具体集成实现（固定频率、调制脉宽），是PWM调制（区别于PFM）的典型控制器。",
+order:"先理解PWM与PFM的区别，再掌握SG3525（PWM集成控制器）组成。",
+example:{
+ diff:"★★",
+ question:"SG3525采用哪种占空比调节方式？其PWM脉冲频率与振荡器频率有何关系？",
+ steps:[
+  {t:"调制方式", r:"SG3525采用PWM（固定频率、调制脉宽）。", uses:["n44"]},
+  {t:"频率关系", r:"PWM脉冲频率=振荡器频率的一半（分相器作用）。", uses:["n45"]}
+ ]
+}
+},
+{
+id:"e41", source:"n44", target:"n33", type:"联立使用",
+relation:"PWM控制（固定频率调脉宽）正是实现冲量等效原理、生成SPWM波的调制手段。",
+order:"先掌握PWM/SPWM冲量等效原理，再理解PWM调制（定频调宽）是它的实现方式。",
+example:{
+ diff:"★★",
+ question:"PWM调制如何体现冲量等效原理？",
+ steps:[
+  {t:"PWM调制", r:"PWM固定开关频率、改变脉冲宽度（Ton）。", uses:["n44"]},
+  {t:"冲量等效", r:"通过改变脉冲宽度（面积）等效获得所需波形，实现SPWM。", uses:["n33"]}
+ ]
+}
+},
+{
+id:"e42", source:"n45", target:"n46", type:"条件补充",
+relation:"SG3525提供误差放大器等闭环控制基础，配合电压反馈（电压型）或电流反馈（电流型）构成完整闭环控制。",
+order:"先掌握SG3525组成（误差放大器、PWM比较器），再理解电压型/电流型闭环控制。",
+example:{
+ diff:"★★",
+ question:"如何用SG3525的误差放大器构成电压型闭环控制？",
+ steps:[
+  {t:"SG3525", r:"误差放大器+锯齿波比较产生PWM脉冲。", uses:["n45"]},
+  {t:"电压型控制", r:"将输出电压误差经误差放大器后与锯齿波比较生成脉冲，构成单闭环电压控制。", uses:["n46"]}
+ ]
+}
+}
+]
+};
+
+/* ===================================================================
+ *  渲染引擎（勿改动，除非你想调整交互/样式）
+ * ===================================================================*/
+const APP = (function(){
+  const canvas = document.getElementById('graph');
+  const ctx = canvas.getContext('2d');
+  const panel = document.getElementById('panel');
+  const panelBody = document.getElementById('panel-body');
+  const panelTitle = document.getElementById('panel-title');
+  const searchBox = document.getElementById('search');
+  const chapFilter = document.getElementById('chapFilter');
+  const impFilter = document.getElementById('impFilter');
+  const viewbtn = document.getElementById('viewbtn');
+  const legendEl = document.getElementById('legend');
+  const counterEl = document.getElementById('counter');
+
+  // ---- 视图状态 ----
+  let view = 'force';            // force | tree
+  let selectedNode = null, selectedEdge = null, hoverNode = null, hoverEdge = null;
+  let matches = new Set();       // 搜索匹配节点
+  let visibleNodes = new Set(), visibleEdges = new Set();
+
+  // ---- 变换（缩放/平移）----
+  let T = {x:0, y:0, k:1};
+
+  // ---- 数据索引 ----
+  const nodeById = {}, edgeById = {};
+  DATA.nodes.forEach(n=>nodeById[n.id]=n);
+  DATA.edges.forEach(e=>edgeById[e.id]=e);
+
+  // ---- 节点图元 ----
+  function initNodes(){
+    const cw = canvas.clientWidth||1200, ch = canvas.clientHeight||800;
+    DATA.nodes.forEach((n,i)=>{
+      if(n._x===undefined){
+        // 确定性初始布局（黄金角螺旋），刷新稳定
+        const ang = i*2.399963229728653;
+        const r = 90 + Math.sqrt(i)*70;
+        n._x = cw/2 + r*Math.cos(ang);
+        n._y = ch/2 + r*Math.sin(ang);
+        n.vx=0; n.vy=0;
+      }
+    });
+  }
+
+  // ---- 布局 ----
+  function computeTreeLayout(){
+    const cw = canvas.clientWidth||1200, ch = canvas.clientHeight||800;
+    const chs = DATA.chapters;
+    const colW = cw / Math.max(chs.length,1);
+    chs.forEach((c,ci)=>{
+      const ns = DATA.nodes.filter(n=>n.chapter===c.id);
+      const colX = colW*(ci+0.5);
+      const top = 70, gap = Math.min(150, (ch-140)/Math.max(ns.length,1));
+      ns.forEach((n,ni)=>{
+        n._x = colX + (ni%2? 14: -14);
+        n._y = top + ni*gap;
+        n.vx=0;n.vy=0;
+      });
+    });
+  }
+
+  function forceLayout(iterations){
+    const nodes = DATA.nodes.filter(n=>visibleNodes.has(n.id));
+    const edges = DATA.edges.filter(e=>visibleEdges.has(e.id));
+    const W = canvas.clientWidth||1200, H = canvas.clientHeight||800;
+    const cx = W/2, cy = H/2;
+    const k_r = 40000, k_s = 0.06, k_c = 0.012;
+    for(let it=0; it<iterations; it++){
+      // 斥力
+      for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
+        const a=nodes[i], b=nodes[j];
+        let dx=a._x-b._x, dy=a._y-b._y;
+        let d2=dx*dx+dy*dy; if(d2<1)d2=1;
+        const d=Math.sqrt(d2);
+        const f=k_r/d2;
+        const fx=dx/d*f, fy=dy/d*f;
+        a.vx+=fx; a.vy+=fy; b.vx-=fx; b.vy-=fy;
+      }
+      // 弹簧
+      edges.forEach(e=>{
+        const a=nodeById[e.source], b=nodeById[e.target];
+        if(!visibleNodes.has(a.id)||!visibleNodes.has(b.id))return;
+        const dx=a._x-b._x, dy=a._y-b._y;
+        const d=Math.sqrt(dx*dx+dy*dy)||1;
+        const f=(d-170)*k_s;
+        const fx=dx/d*f, fy=dy/d*f;
+        a.vx-=fx; a.vy-=fy; b.vx+=fx; b.vy+=fy;
+      });
+      // 向心力
+      nodes.forEach(n=>{
+        n.vx += (cx-n._x)*k_c;
+        n.vy += (cy-n._y)*k_c;
+      });
+      // 积分
+      nodes.forEach(n=>{
+        n.vx*=0.85; n.vy*=0.85;
+        n._x+=n.vx; n._y+=n.vy;
+      });
+    }
+  }
+
+  function relayout(){
+    initNodes();
+    if(view==='force') forceLayout(600);
+    else computeTreeLayout();
+    fitView();
+    draw();
+  }
+
+  // ---- 可见性过滤 ----
+  function applyFilters(){
+    const ch = chapFilter.value, im = impFilter.value, q = searchBox.value.trim().toLowerCase();
+    matches = new Set();
+    visibleNodes = new Set(); visibleEdges = new Set();
+    DATA.nodes.forEach(n=>{
+      let ok = true;
+      if(ch!=='all' && n.chapter!==ch) ok=false;
+      if(im!=='all' && n.importance!==im) ok=false;
+      if(q){
+        const hay = (n.name + ' ' + (n.symbols||[]).map(s=>s.sym).join(' ') + ' ' + (n.chapter)).toLowerCase();
+        if(hay.includes(q)){ ok = ok && true; matches.add(n.id); }
+        else ok=false;
+      }
+      if(ok) visibleNodes.add(n.id);
+    });
+    DATA.edges.forEach(e=>{
+      if(visibleNodes.has(e.source) && visibleNodes.has(e.target)) visibleEdges.add(e.id);
+    });
+    if(view==='force') forceLayout(300); else computeTreeLayout();
+    if(!selectedNode && !selectedEdge) fitView();
+    draw();
+  }
+
+  // ---- 绘图 ----
+  function screen(p){ return [p._x*T.k+T.x, p._y*T.k+T.y]; }
+  function draw(){
+    const W = canvas.clientWidth, H = canvas.clientHeight;
+    const dpr = window.devicePixelRatio||1;
+    if(canvas.width !== W*dpr || canvas.height !== H*dpr){ canvas.width=W*dpr; canvas.height=H*dpr; }
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+    // 边
+    DATA.edges.forEach(e=>{
+      if(!visibleEdges.has(e.id)) return;
+      const a=nodeById[e.source], b=nodeById[e.target];
+      if(!visibleNodes.has(a.id)||!visibleNodes.has(b.id)) return;
+      const [x1,y1]=screen(a), [x2,y2]=screen(b);
+      const col = DATA.edgeTypes[e.type] || '#999';
+      const hl = (e===hoverEdge||e===selectedEdge);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = hl?4:1.6;
+      ctx.globalAlpha = hl?1:0.55;
+      ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+      ctx.globalAlpha = 1;
+      // 中间小圆点提示可点击
+      const mx=(x1+x2)/2, my=(y1+y2)/2;
+      ctx.fillStyle=col;
+      ctx.beginPath(); ctx.arc(mx,my,hl?5:3.2,0,Math.PI*2); ctx.fill();
+    });
+    // 节点
+    DATA.nodes.forEach(n=>{
+      if(!visibleNodes.has(n.id)) return;
+      const [x,y]=screen(n);
+      const chCol = DATA.chapterColor[n.chapter] || '#64748b';
+      const imp = n.importance;
+      const ring = {常考:'#dc2626',次常考:'#f59e0b',了解:'#cbd5e1'}[imp];
+      const hl = (n===hoverNode||n===selectedNode);
+      const r = 16 + (imp==='常考'?5: imp==='次常考'?2:0);
+      // 光晕(搜索匹配)
+      if(matches.has(n.id)){
+        ctx.shadowColor='#facc15'; ctx.shadowBlur=16;
+        ctx.fillStyle='rgba(250,204,21,.35)';
+        ctx.beginPath(); ctx.arc(x,y,r+8,0,Math.PI*2); ctx.fill();
+        ctx.shadowBlur=0;
+      }
+      if(hl){ ctx.shadowColor='#3b82f6'; ctx.shadowBlur=14; }
+      ctx.fillStyle = n._mastered ? '#16a34a' : chCol;
+      ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+      ctx.shadowBlur=0;
+      ctx.strokeStyle = ring; ctx.lineWidth = hl?4:2.5;
+      ctx.stroke();
+      // 掌握勾
+      if(n._mastered){
+        ctx.strokeStyle='#fff'; ctx.lineWidth=2.5;
+        ctx.beginPath(); ctx.moveTo(x-5,y); ctx.lineTo(x-1.5,y+4); ctx.lineTo(x+6,y-5); ctx.stroke();
+      }
+      // 名称
+      if(T.k>=0.55){
+        ctx.font = '12px "Microsoft YaHei",sans-serif';
+        ctx.textAlign='center'; ctx.textBaseline='top';
+        ctx.fillStyle='#111827';
+        ctx.fillText(n.name, x, y+r+4);
+      }
+    });
+    // 树状视图章节标题
+    if(view==='tree' && T.k>=0.4){
+      const chs = DATA.chapters;
+      const cw = (canvas.clientWidth||1200)/chs.length;
+      ctx.textAlign='center'; ctx.font='bold 13px "Microsoft YaHei",sans-serif';
+      chs.forEach((c,ci)=>{
+        const colX = cw*(ci+0.5)*T.k + T.x;
+        ctx.fillStyle='#9ca3af';
+        ctx.fillText(c.name, colX, 24);
+      });
+    }
+    updateCounter();
+  }
+
+  function updateCounter(){
+    let m=0; DATA.nodes.forEach(n=>{if(n._mastered)m++;});
+    counterEl.textContent = '已掌握 '+m+'/'+DATA.nodes.length+' · 节点'+DATA.nodes.length+' · 连线'+DATA.edges.length;
+  }
+
+  // ---- 命中检测 ----
+  function findNode(mx,my){
+    let best=null,bd=1e9;
+    DATA.nodes.forEach(n=>{
+      if(!visibleNodes.has(n.id)) return;
+      const [x,y]=screen(n);
+      const d=Math.hypot(x-mx,y-my);
+      if(d<26 && d<bd){bd=d;best=n;}
+    });
+    return best;
+  }
+  function findEdge(mx,my){
+    let best=null,bd=14;
+    DATA.edges.forEach(e=>{
+      if(!visibleEdges.has(e.id)) return;
+      const a=nodeById[e.source], b=nodeById[e.target];
+      const [x1,y1]=screen(a),[x2,y2]=screen(b);
+      const mx2=(x1+x2)/2, my2=(y1+y2)/2;
+      const d=Math.hypot(mx2-mx,my2-my);
+      if(d<bd){bd=d;best=e;}
+    });
+    return best;
+  }
+
+  // ---- 交互（鼠标 + 触摸 + 触控笔） ----
+  let dragNode=null, panning=false, last={x:0,y:0}, downPos=null, moved=false;
+  let tapTarget=null;                 // {type:'node'|'edge', id}
+  const pointers = new Map();          // pointerId -> {x,y}
+  let pinch = null;                    // {d, cx, cy, k, tx, ty}
+  function canvasPos(e){
+    const rect=canvas.getBoundingClientRect();
+    return [e.clientX-rect.left, e.clientY-rect.top];
+  }
+  canvas.addEventListener('pointerdown', e=>{
+    if(e.pointerType==='mouse' && e.button!==0) return;
+    try{ canvas.setPointerCapture(e.pointerId); }catch(_){}
+    pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    const p=canvasPos(e), mx=p[0], my=p[1];
+    if(pointers.size===1){
+      downPos={x:e.clientX,y:e.clientY}; moved=false; tapTarget=null;
+      last={x:e.clientX,y:e.clientY};
+      const n=findNode(mx,my);
+      if(n){ dragNode=n; tapTarget={type:'node',id:n.id}; canvas.classList.add('dragging'); return; }
+      const ed=findEdge(mx,my);
+      if(ed){ tapTarget={type:'edge',id:ed.id}; return; }
+      panning=true;
+    } else if(pointers.size===2){
+      dragNode=null; panning=false; tapTarget=null; canvas.classList.remove('dragging');
+      const pts=[...pointers.values()];
+      pinch={ d:Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y),
+              cx:(pts[0].x+pts[1].x)/2, cy:(pts[0].y+pts[1].y)/2,
+              k:T.k, tx:T.x, ty:T.y };
+    }
+  });
+  canvas.addEventListener('pointermove', e=>{
+    const p=canvasPos(e), mx=p[0], my=p[1];
+    if(!pointers.has(e.pointerId)){
+      // 鼠标悬停（未按按键）高亮
+      if(e.pointerType==='mouse'){
+        const hn=findNode(mx,my), he=findEdge(mx,my);
+        if(hn!==hoverNode || he!==hoverEdge){
+          hoverNode=hn; hoverEdge=he;
+          canvas.style.cursor=(hn||he)?'pointer':'grab';
+          draw();
+        }
+      }
+      return;
+    }
+    pointers.set(e.pointerId, {x:e.clientX,y:e.clientY});
+    if(pointers.size===2 && pinch){
+      const pts=[...pointers.values()];
+      const d=Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      if(d>1){
+        const rect=canvas.getBoundingClientRect();
+        const cx=((pts[0].x+pts[1].x)/2)-rect.left, cy=((pts[0].y+pts[1].y)/2)-rect.top;
+        const ocx=pinch.cx-rect.left, ocy=pinch.cy-rect.top;
+        const nk=Math.min(3.5, Math.max(0.2, pinch.k*d/pinch.d));
+        T.k=nk;
+        T.x=cx-(ocx-pinch.tx)*(nk/pinch.k);
+        T.y=cy-(ocy-pinch.ty)*(nk/pinch.k);
+        draw();
+      }
+      return;
+    }
+    if(pointers.size===1){
+      if(downPos && Math.hypot(e.clientX-downPos.x, e.clientY-downPos.y)>6) moved=true;
+      if(dragNode){
+        dragNode._x=(mx-T.x)/T.k; dragNode._y=(my-T.y)/T.k;
+        draw(); return;
+      }
+      if(panning){
+        T.x+=e.clientX-last.x; T.y+=e.clientY-last.y;
+        last={x:e.clientX,y:e.clientY}; draw(); return;
+      }
+    }
+  });
+  function endPointer(e){
+    pointers.delete(e.pointerId);
+    if(pointers.size<2) pinch=null;
+    if(pointers.size===0){
+      if(!moved && tapTarget){
+        if(tapTarget.type==='node') openNode(tapTarget.id);
+        else if(tapTarget.type==='edge') openEdge(tapTarget.id);
+      }
+      dragNode=null; panning=false; tapTarget=null; moved=false;
+      canvas.classList.remove('dragging');
+    }
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', e=>{
+    e.preventDefault();
+    const rect=canvas.getBoundingClientRect();
+    const mx=e.clientX-rect.left, my=e.clientY-rect.top;
+    const factor = e.deltaY<0?1.12:1/1.12;
+    const nk = Math.min(3.5, Math.max(0.2, T.k*factor));
+    T.x = mx - (mx-T.x)*(nk/T.k);
+    T.y = my - (my-T.y)*(nk/T.k);
+    T.k = nk; draw();
+  }, {passive:false});
+  window.addEventListener('resize', ()=>{ relayout(); });
+
+  function fitView(){
+    const W=canvas.clientWidth||1200, H=canvas.clientHeight||800;
+    const vis = DATA.nodes.filter(n=>visibleNodes.has(n.id));
+    if(!vis.length){T={x:0,y:0,k:1};return;}
+    let minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;
+    vis.forEach(n=>{minx=Math.min(minx,n._x);miny=Math.min(miny,n._y);maxx=Math.max(maxx,n._x);maxy=Math.max(maxy,n._y);});
+    const w=maxx-minx+160, h=maxy-miny+160;
+    const k=Math.min(W/w, H/h, 1.4);
+    T.k=k; T.x=(W-(minx+maxx)/2*k); T.y=(H-(miny+maxy)/2*k);
+  }
+
+  // ---- 面板 ----
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function star(n){ return {常考:'★★★',次常考:'★★',了解:'★'}[n]||'★'; }
+  function chapterName(id){ const c=DATA.chapters.find(c=>c.id===id); return c?c.name:id; }
+
+  function openNode(id){
+    const n=nodeById[id]; if(!n) return;
+    selectedNode=n; selectedEdge=null;
+    panelTitle.textContent = n.name;
+    panelBody.innerHTML = renderNode(n);
+    panel.classList.add('open');
+    typeset(panelBody);
+  }
+  function openEdge(id){
+    const e=edgeById[id]; if(!e) return;
+    selectedEdge=e; selectedNode=null;
+    panelTitle.textContent = '连线：' + nodeById[e.source].name + ' ⇄ ' + nodeById[e.target].name;
+    panelBody.innerHTML = renderEdge(e);
+    panel.classList.add('open');
+    typeset(panelBody);
+  }
+  function closePanel(){ panel.classList.remove('open'); selectedNode=null; selectedEdge=null; draw(); }
+  function jump(id){ closePanel(); setTimeout(()=>openNode(id),60); draw(); }
+
+  function typeset(el){
+    if(window.MathJax && MathJax.typesetPromise){ MathJax.typesetPromise([el]).catch(()=>{}); }
+  }
+
+  function renderNode(n){
+    const imp = n.importance, stars = star(imp);
+    let h='';
+    h+='<div class="badges">';
+    h+='<span class="badge imp-'+imp+'">'+imp+' <span class="stars">'+stars+'</span></span>';
+    h+='<span class="badge">'+esc(chapterName(n.chapter))+'</span>';
+    h+='<span class="badge">题型：'+esc((n.questionType||[]).join('/'))+'</span>';
+    if(n.kind) h+='<span class="badge">'+esc(n.kind)+'</span>';
+    h+='</div>';
+    // 掌握
+    h+='<div class="master-row"><input type="checkbox" id="master-'+n.id+'" '+(n._mastered?'checked':'')+' onchange="APP.toggleMaster(\''+n.id+'\')"><label for="master-'+n.id+'">已掌握（存本地）</label></div>';
+    // 公式
+    const fs = n.formulas || (n.formula?[{label:'',tex:n.formula}]:[]);
+    if(fs.length){
+      h+='<div class="sec"><h3>公式</h3>';
+      fs.forEach(f=>{
+        h+='<div class="formula"><span class="flabel">'+esc(f.label||'')+'</span>\\('+f.tex+'\\)</div>';
+      });
+      h+='</div>';
+    }
+    // 符号表
+    if(n.symbols && n.symbols.length){
+      h+='<div class="sec"><h3>符号表</h3><table class="sym"><tr><th>符号</th><th>含义</th><th>单位</th><th>取值/范围</th></tr>';
+      n.symbols.forEach(s=>{
+        h+='<tr><td>\\('+s.sym+'\\)</td><td>'+esc(s.name)+'</td><td>'+esc(s.unit||'—')+'</td><td>'+esc(s.range||'—')+'</td></tr>';
+      });
+      h+='</table></div>';
+    }
+    // 成立条件
+    if(n.conditions && n.conditions.length){
+      h+='<div class="sec"><h3>成立条件 / 使用前提</h3><ul class="list">';
+      n.conditions.forEach(c=>h+='<li>'+c+'</li>');
+      h+='</ul></div>';
+    }
+    // 推导直觉
+    if(n.intuition && n.intuition.length){
+      h+='<div class="sec"><h3>推导直觉（大白话）</h3><ul class="list">';
+      n.intuition.forEach(c=>h+='<li>'+c+'</li>');
+      h+='</ul></div>';
+    }
+    // 易错点
+    if(n.pitfalls && n.pitfalls.length){
+      h+='<div class="sec"><h3>易错点</h3><ul class="list pit">';
+      n.pitfalls.forEach(c=>h+='<li>'+c+'</li>');
+      h+='</ul></div>';
+    }
+    if(n.mnemonic){
+      h+='<div class="sec"><div class="mne">🔑 记忆口诀：'+esc(n.mnemonic)+'</div></div>';
+    }
+    // 例题A
+    if(n.exampleA){
+      h+=exbox('例题 A（直给型）', n.exampleA);
+    }
+    // 例题B
+    if(n.exampleB){
+      h+='<div class="exbox"><div class="ex-title">例题 B（自测型）<span class="badge">难度 '+esc(n.exampleB.diff||'★')+'</span></div>';
+      h+='<div class="ex-q">'+n.exampleB.question+'</div>';
+      h+='<button class="ansbtn" onclick="var s=this.nextElementSibling;s.classList.toggle(\'show\');if(window.APP)APP.typesetNow(s)">显示答案与解析</button>';
+      h+='<div class="solution">'+solutionHTML(n.exampleB.solution)+'</div></div>';
+    }
+    return h;
+  }
+
+  function exbox(title, ex){
+    let h='<div class="exbox"><div class="ex-title">'+title+' <span class="badge">难度 '+esc(ex.diff||'★')+'</span></div>';
+    h+='<div class="ex-q">'+ex.question+'</div>';
+    (ex.steps||[]).forEach((s,i)=>{
+      h+='<div class="step"><b>'+esc(s.t||('第'+(i+1)+'步'))+'</b>　'+s.r+(s.why?'<div class="why">↳ '+s.why+'</div>':'')+'</div>';
+    });
+    h+='</div>';
+    return h;
+  }
+  function solutionHTML(sol){
+    if(Array.isArray(sol)){
+      let h='';
+      sol.forEach((s,i)=>{
+        h+='<div class="step"><b>'+esc(s.t||('第'+(i+1)+'步'))+'</b>　'+s.r+(s.why?'<div class="why">↳ '+s.why+'</div>':'')+'</div>';
+      });
+      return h;
+    }
+    return '<div class="step">'+String(sol)+'</div>';
+  }
+  function typesetNow(el){ typeset(el); }
+
+  function renderEdge(e){
+    const a=nodeById[e.source], b=nodeById[e.target];
+    const col = DATA.edgeTypes[e.type]||'#999';
+    let h='';
+    h+='<div class="badges">';
+    h+='<span class="badge"><span class="etyp" style="background:'+col+'"></span>'+esc(e.type)+'</span>';
+    h+='<span class="badge">'+esc(a.name)+' ⇄ '+esc(b.name)+'</span>';
+    h+='</div>';
+    h+='<div class="sec"><h3>两端公式</h3><div class="ex-q">';
+    h+='<a class="jump" onclick="APP.jump(\''+a.id+'\')">'+esc(a.name)+'</a> ⇄ <a class="jump" onclick="APP.jump(\''+b.id+'\')">'+esc(b.name)+'</a>';
+    h+='</div></div>';
+    h+='<div class="sec"><h3>为什么连</h3><div class="ex-q">'+e.relation+'</div></div>';
+    h+='<div class="sec"><h3>使用顺序与衔接点</h3><div class="ex-q">'+e.order+'</div></div>';
+    if(e.example){
+      h+='<div class="sec"><h3>综合例题（两公式联动）</h3>';
+      h+='<div class="exbox"><div class="ex-title">综合题 <span class="badge">难度 '+esc(e.example.diff||'★★')+'</span></div>';
+      h+='<div class="ex-q">'+e.example.question+'</div>';
+      (e.example.steps||[]).forEach((s,i)=>{
+        h+='<div class="step"><b>'+esc(s.t||('第'+(i+1)+'步'))+'</b>　'+s.r;
+        if(s.why) h+='<div class="why">↳ '+s.why+'</div>';
+        if(s.uses && s.uses.length){
+          h+='<div class="why">这一步用了：';
+          s.uses.forEach(u=>{ const un=nodeById[u]; if(un) h+='<a class="jump" onclick="APP.jump(\''+u+'\')">'+esc(un.name)+'</a> '; });
+          h+='</div>';
+        }
+        h+='</div>';
+      });
+      h+='</div></div>';
+    }
+    return h;
+  }
+
+  // ---- 掌握 ----
+  function loadMaster(){
+    let raw=null; try{ raw=localStorage.getItem('dsh_mastered'); }catch(e){}
+    const m = raw?JSON.parse(raw):{};
+    DATA.nodes.forEach(n=>{ n._mastered = !!m[n.id]; });
+  }
+  function toggleMaster(id){
+    const n=nodeById[id]; if(!n) return;
+    n._mastered = !n._mastered;
+    const m={}; DATA.nodes.forEach(x=>{if(x._mastered)m[x.id]=true;});
+    try{ localStorage.setItem('dsh_mastered', JSON.stringify(m)); }catch(e){}
+    draw();
+  }
+  function resetMaster(){
+    DATA.nodes.forEach(n=>n._mastered=false);
+    try{ localStorage.removeItem('dsh_mastered'); }catch(e){}
+    draw();
+  }
+
+  // ---- 视图切换 ----
+  function toggleView(){
+    view = view==='force' ? 'tree' : 'force';
+    viewbtn.textContent = view==='force' ? '力导向视图' : '树状视图(按章节分层)';
+    viewbtn.classList.add('active');
+    relayout();
+  }
+
+  // ---- 键盘 ----
+  window.addEventListener('keydown', e=>{ if(e.key==='Escape') closePanel(); });
+
+  // ---- 初始化 ----
+  function init(){
+    // 章节下拉
+    DATA.chapters.forEach(c=>{
+      const o=document.createElement('option'); o.value=c.id; o.textContent=c.name; chapFilter.appendChild(o);
+    });
+    // 图例
+    Object.keys(DATA.edgeTypes).forEach(t=>{
+      legendEl.insertAdjacentHTML('beforeend','<span class="li"><span class="dot" style="background:'+DATA.edgeTypes[t]+'"></span>'+t+'</span>');
+    });
+    loadMaster();
+    initNodes();
+    applyFilters();
+    searchBox.addEventListener('input', applyFilters);
+    chapFilter.addEventListener('change', applyFilters);
+    impFilter.addEventListener('change', applyFilters);
+    draw();
+  }
+
+  function typesetOpen(){ if(panel.classList.contains('open')) typeset(panelBody); }
+
+  init();
+
+  return {
+    openNode, openEdge, closePanel, jump, toggleMaster, resetMaster, toggleView,
+    typesetNow: typesetNow,
+    _typesetOpen: typesetOpen,
+    _draw: draw
+  };
+})();
+
+window.addEventListener('load', ()=>{ if(APP._draw) APP._draw(); });
+
+// MathJax 异步加载完成后，若面板已打开则重新排版（否则显示公式源码，仍可读）
+(function(){
+  let tries = 0;
+  const poll = setInterval(function(){
+    tries++;
+    if(window.MathJax && MathJax.typesetPromise){
+      if(APP._typesetOpen) APP._typesetOpen();
+      clearInterval(poll);
+    } else if(tries > 60){
+      clearInterval(poll);
+    }
+  }, 1000);
+})();
+</script>
+</body>
+</html>

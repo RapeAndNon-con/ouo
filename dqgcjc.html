@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>电气工程基础-期末复习（中南大学）</title>
 <style>
 :root{
@@ -31,7 +31,7 @@ select,#viewbtn,#resetbtn,#printbtn{padding:6px 8px;border:1px solid var(--line)
 #counter{font-size:12px;color:var(--muted);white-space:nowrap}
 /* ===== 画布 ===== */
 #stage{position:fixed;top:56px;left:0;right:0;bottom:0}
-#graph{width:100%;height:100%;display:block;cursor:grab}
+#graph{width:100%;height:100%;display:block;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #graph.dragging{cursor:grabbing}
 /* ===== 提示 ===== */
 #hint{position:fixed;left:14px;bottom:14px;font-size:12px;color:var(--muted);background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:8px;padding:6px 10px;z-index:40}
@@ -2338,41 +2338,92 @@ const APP = (function(){
     return best;
   }
 
-  // ---- 交互 ----
+  // ---- 交互（鼠标 + 触摸 + 触控笔） ----
   let dragNode=null, panning=false, last={x:0,y:0}, downPos=null, moved=false;
-  canvas.addEventListener('mousedown', e=>{
-    downPos={x:e.clientX,y:e.clientY}; moved=false;
-    const mx=e.offsetX, my=e.offsetY;
-    const n=findNode(mx,my);
-    if(n){ dragNode=n; canvas.classList.add('dragging'); return; }
-    const ed=findEdge(mx,my);
-    if(ed){ openEdge(ed.id); return; }
-    panning=true; last={x:e.clientX,y:e.clientY};
-  });
-  window.addEventListener('mousemove', e=>{
+  let tapTarget=null;                 // {type:'node'|'edge', id}
+  const pointers = new Map();          // pointerId -> {x,y}
+  let pinch = null;                    // {d, cx, cy, k, tx, ty}
+  function canvasPos(e){
     const rect=canvas.getBoundingClientRect();
-    const mx=e.clientX-rect.left, my=e.clientY-rect.top;
-    if(dragNode){
-      dragNode._x = (mx-T.x)/T.k; dragNode._y = (my-T.y)/T.k;
-      draw(); return;
-    }
-    if(panning){
-      T.x += e.clientX-last.x; T.y += e.clientY-last.y;
-      last={x:e.clientX,y:e.clientY}; draw(); return;
-    }
-    if(downPos && Math.hypot(e.clientX-downPos.x, e.clientY-downPos.y)>4) moved=true;
-    // hover
-    const hn=findNode(mx,my), he=findEdge(mx,my);
-    if(hn!==hoverNode || he!==hoverEdge){
-      hoverNode=hn; hoverEdge=he;
-      canvas.style.cursor = (hn||he)?'pointer':'grab';
-      draw();
+    return [e.clientX-rect.left, e.clientY-rect.top];
+  }
+  canvas.addEventListener('pointerdown', e=>{
+    if(e.pointerType==='mouse' && e.button!==0) return;
+    try{ canvas.setPointerCapture(e.pointerId); }catch(_){}
+    pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    const p=canvasPos(e), mx=p[0], my=p[1];
+    if(pointers.size===1){
+      downPos={x:e.clientX,y:e.clientY}; moved=false; tapTarget=null;
+      last={x:e.clientX,y:e.clientY};
+      const n=findNode(mx,my);
+      if(n){ dragNode=n; tapTarget={type:'node',id:n.id}; canvas.classList.add('dragging'); return; }
+      const ed=findEdge(mx,my);
+      if(ed){ tapTarget={type:'edge',id:ed.id}; return; }
+      panning=true;
+    } else if(pointers.size===2){
+      dragNode=null; panning=false; tapTarget=null; canvas.classList.remove('dragging');
+      const pts=[...pointers.values()];
+      pinch={ d:Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y),
+              cx:(pts[0].x+pts[1].x)/2, cy:(pts[0].y+pts[1].y)/2,
+              k:T.k, tx:T.x, ty:T.y };
     }
   });
-  window.addEventListener('mouseup', ()=>{
-    if(dragNode){ dragNode=null; canvas.classList.remove('dragging'); }
-    panning=false;
+  canvas.addEventListener('pointermove', e=>{
+    const p=canvasPos(e), mx=p[0], my=p[1];
+    if(!pointers.has(e.pointerId)){
+      // 鼠标悬停（未按按键）高亮
+      if(e.pointerType==='mouse'){
+        const hn=findNode(mx,my), he=findEdge(mx,my);
+        if(hn!==hoverNode || he!==hoverEdge){
+          hoverNode=hn; hoverEdge=he;
+          canvas.style.cursor=(hn||he)?'pointer':'grab';
+          draw();
+        }
+      }
+      return;
+    }
+    pointers.set(e.pointerId, {x:e.clientX,y:e.clientY});
+    if(pointers.size===2 && pinch){
+      const pts=[...pointers.values()];
+      const d=Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      if(d>1){
+        const rect=canvas.getBoundingClientRect();
+        const cx=((pts[0].x+pts[1].x)/2)-rect.left, cy=((pts[0].y+pts[1].y)/2)-rect.top;
+        const ocx=pinch.cx-rect.left, ocy=pinch.cy-rect.top;
+        const nk=Math.min(3.5, Math.max(0.2, pinch.k*d/pinch.d));
+        T.k=nk;
+        T.x=cx-(ocx-pinch.tx)*(nk/pinch.k);
+        T.y=cy-(ocy-pinch.ty)*(nk/pinch.k);
+        draw();
+      }
+      return;
+    }
+    if(pointers.size===1){
+      if(downPos && Math.hypot(e.clientX-downPos.x, e.clientY-downPos.y)>6) moved=true;
+      if(dragNode){
+        dragNode._x=(mx-T.x)/T.k; dragNode._y=(my-T.y)/T.k;
+        draw(); return;
+      }
+      if(panning){
+        T.x+=e.clientX-last.x; T.y+=e.clientY-last.y;
+        last={x:e.clientX,y:e.clientY}; draw(); return;
+      }
+    }
   });
+  function endPointer(e){
+    pointers.delete(e.pointerId);
+    if(pointers.size<2) pinch=null;
+    if(pointers.size===0){
+      if(!moved && tapTarget){
+        if(tapTarget.type==='node') openNode(tapTarget.id);
+        else if(tapTarget.type==='edge') openEdge(tapTarget.id);
+      }
+      dragNode=null; panning=false; tapTarget=null; moved=false;
+      canvas.classList.remove('dragging');
+    }
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
   canvas.addEventListener('wheel', e=>{
     e.preventDefault();
     const rect=canvas.getBoundingClientRect();
@@ -2383,11 +2434,6 @@ const APP = (function(){
     T.y = my - (my-T.y)*(nk/T.k);
     T.k = nk; draw();
   }, {passive:false});
-  canvas.addEventListener('click', e=>{
-    if(moved){ return; }
-    const n=findNode(e.offsetX, e.offsetY);
-    if(n) openNode(n.id);
-  });
   window.addEventListener('resize', ()=>{ relayout(); });
 
   function fitView(){
