@@ -1,0 +1,2626 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>电气工程基础-期末复习（中南大学）</title>
+<style>
+:root{
+  --bg:#f4f6f9; --card:#ffffff; --line:#e5e7eb; --text:#1f2937; --muted:#6b7280;
+  --brand:#1d4ed8; --brand2:#2563eb;
+  --c-常考:#dc2626; --c-次常考:#f59e0b; --c-了解:#9ca3af;
+  --edge-derive:#3b82f6; --edge-special:#10b981; --edge-cond:#f59e0b;
+  --edge-dual:#8b5cf6; --edge-joint:#ef4444;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+/* ===== 顶栏 ===== */
+#topbar{position:fixed;top:0;left:0;right:0;height:56px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 14px;z-index:50;box-shadow:0 1px 3px rgba(0,0,0,.06);flex-wrap:nowrap;overflow-x:auto}
+#topbar .brand{white-space:nowrap;font-weight:700;font-size:15px;color:var(--brand)}
+#topbar .brand .sub{font-weight:400;font-size:12px;color:var(--muted);margin-left:6px}
+.ctl{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#search{width:180px;min-width:120px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;outline:none}
+#search:focus{border-color:var(--brand2)}
+select,#viewbtn,#resetbtn,#printbtn{padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:#fff;cursor:pointer;outline:none}
+#viewbtn.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+#resetbtn,#printbtn{background:#fff}
+#legend{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);white-space:nowrap}
+#legend .li{display:inline-flex;align-items:center;gap:4px}
+#legend .dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+#counter{font-size:12px;color:var(--muted);white-space:nowrap}
+/* ===== 画布 ===== */
+#stage{position:fixed;top:56px;left:0;right:0;bottom:0}
+#graph{width:100%;height:100%;display:block;cursor:grab}
+#graph.dragging{cursor:grabbing}
+/* ===== 提示 ===== */
+#hint{position:fixed;left:14px;bottom:14px;font-size:12px;color:var(--muted);background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:8px;padding:6px 10px;z-index:40}
+/* ===== 详情面板 ===== */
+#panel{position:fixed;top:56px;right:0;bottom:0;width:560px;max-width:92vw;background:var(--card);border-left:1px solid var(--line);box-shadow:-6px 0 18px rgba(0,0,0,.12);transform:translateX(105%);transition:transform .25s ease;z-index:60;display:flex;flex-direction:column}
+#panel.open{transform:translateX(0)}
+#panel-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+#panel-head h2{font-size:16px}
+#panel-close{border:none;background:#f3f4f6;width:30px;height:30px;border-radius:8px;font-size:16px;cursor:pointer}
+#panel-body{flex:1;overflow-y:auto;padding:16px 18px 60px}
+/* 内容样式 */
+.sec{margin-bottom:16px}
+.sec h3{font-size:13px;color:var(--brand);margin-bottom:8px;border-left:3px solid var(--brand);padding-left:8px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.badge{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);background:#f9fafb}
+.badge.imp-常考{background:#fef2f2;border-color:#fecaca;color:var(--c-常考)}
+.badge.imp-次常考{background:#fffbeb;border-color:#fde68a;color:#b45309}
+.badge.imp-了解{background:#f9fafb;border-color:#e5e7eb;color:var(--c-了解)}
+.stars{color:#f59e0b;font-size:12px}
+.formula{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:6px 0;overflow-x:auto}
+.formula .flabel{font-size:11px;color:var(--muted);display:block;margin-bottom:2px}
+table.sym{width:100%;border-collapse:collapse;font-size:12px}
+table.sym th,table.sym td{border:1px solid var(--line);padding:4px 8px;text-align:left}
+table.sym th{background:#f9fafb;color:var(--muted);font-weight:500}
+ul.list{list-style:none;padding-left:0}
+ul.list li{padding:3px 0 3px 18px;position:relative;font-size:13px;line-height:1.6}
+ul.list li::before{content:"";position:absolute;left:2px;top:10px;width:6px;height:6px;border-radius:2px;background:var(--brand2);opacity:.5}
+.pit li::before{background:var(--c-常考)}
+.mne{background:#fefce8;border:1px solid #fde68a;border-radius:10px;padding:8px 12px;font-size:13px}
+.exbox{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#fff}
+.exbox .ex-title{font-weight:600;font-size:13px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.exbox .ex-q{font-size:13px;line-height:1.7;margin-bottom:8px}
+.step{padding:6px 0 6px 10px;font-size:13px;line-height:1.7;border-left:2px solid #dbeafe;margin:4px 0}
+.step .why{color:var(--muted);font-size:12px}
+.step .use{display:inline-block;font-size:11px;color:var(--brand);cursor:pointer;text-decoration:underline;margin-left:4px}
+button.ansbtn{margin-top:8px;padding:6px 12px;border:1px solid var(--brand);background:#eff6ff;color:var(--brand);border-radius:8px;cursor:pointer;font-size:13px}
+.solution{display:none;margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.solution.show{display:block}
+.master-row{display:flex;align-items:center;gap:8px;margin:4px 0 10px}
+.master-row label{font-size:13px;cursor:pointer;user-select:none}
+a.jump{color:var(--brand);text-decoration:underline;cursor:pointer}
+/* 连线类型色 */
+.etyp{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
+@media print{
+  body{overflow:visible}
+  #topbar,#stage,#hint,#panel-head .noprint{display:none!important}
+  #panel{position:static;transform:none;width:100%;max-width:100%;border:none;box-shadow:none}
+  #panel-body{overflow:visible;padding:0}
+}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<div id="topbar">
+  <div class="brand">电气工程基础<span class="sub">中南大学期末复习 · 公式知识网络</span></div>
+  <div class="ctl">
+    <input id="search" type="text" placeholder="搜索名称/符号/章节…">
+  </div>
+  <div class="ctl">
+    <select id="chapFilter"><option value="all">全部章节</option></select>
+  </div>
+  <div class="ctl">
+    <select id="impFilter">
+      <option value="all">全部重要度</option>
+      <option value="常考">常考</option>
+      <option value="次常考">次常考</option>
+      <option value="了解">了解</option>
+    </select>
+  </div>
+  <div class="ctl">
+    <button id="viewbtn" class="active" onclick="APP.toggleView()">力导向视图</button>
+  </div>
+  <div class="ctl">
+    <button id="resetbtn" onclick="APP.resetMaster()">重置已掌握</button>
+    <button id="printbtn" onclick="window.print()">打印</button>
+  </div>
+  <div id="legend"></div>
+  <div id="counter"></div>
+</div>
+<div id="stage"><canvas id="graph"></canvas></div>
+<div id="hint">拖动节点 · 滚轮缩放 · 拖空白平移 · 点击节点/连线看详情 · Esc 关闭面板</div>
+<div id="panel">
+  <div id="panel-head"><h2 id="panel-title">详情</h2><button id="panel-close" onclick="APP.closePanel()">×</button></div>
+  <div id="panel-body"></div>
+</div>
+
+<script>
+/* ===================================================================
+ *  内容与渲染分离：以下 DATA 为全部知识点数据（节点/连线/例题）。
+ *  增删公式只需改 DATA，无需改动渲染代码。
+ * ===================================================================*/
+const DATA = {
+subject: "电气工程基础",
+school: "中南大学",
+chapters: [
+  {id:"ch1", name:"第一章 绪论"},
+  {id:"ch2", name:"第二章 发电系统"},
+  {id:"ch3", name:"第三章 输变电系统"},
+  {id:"ch4", name:"第四章 配电系统"},
+  {id:"ch5", name:"第五章 负荷计算及无功补偿"},
+  {id:"ch6", name:"第六章 电力网的稳态计算"},
+  {id:"ch7", name:"第七章 电力系统的短路计算"},
+  {id:"ch10", name:"第十章 电力系统继电保护"},
+  {id:"ch11", name:"第十一章 二次系统"}
+],
+edgeTypes: {
+  "推导/变形":"#3b82f6",
+  "特例/推广":"#10b981",
+  "条件补充":"#f59e0b",
+  "对偶/对照":"#8b5cf6",
+  "联立使用":"#ef4444"
+},
+importanceLevels: ["常考","次常考","了解"],
+chapterColor: {
+  "ch1":"#0ea5e9","ch2":"#14b8a6","ch3":"#6366f1","ch4":"#22c55e","ch5":"#f97316",
+  "ch6":"#e11d48","ch7":"#7c3aed","ch10":"#0d9488","ch11":"#a855f7"
+},
+nodes: [
+{
+id:"n01", name:"电力网额定电压的规定", chapter:"ch1", importance:"常考", kind:"规则/概念",
+questionType:["选择","填空","简答"],
+formulas:[
+ {label:"发电机额定电压", tex:"U_{GN}=1.05\\,U_N"},
+ {label:"升压变压器一次绕组（位于线路首端）", tex:"U_{1N}=1.05\\,U_N"},
+ {label:"降压变压器一次绕组（位于线路末端，是电网负荷）", tex:"U_{1N}=U_N"},
+ {label:"变压器二次绕组（所供线路较长）", tex:"U_{2N}=1.1\\,U_N"},
+ {label:"变压器二次绕组（所供线路较短）", tex:"U_{2N}=1.05\\,U_N"}
+],
+symbols:[
+ {sym:"U_N", name:"电网（线路）额定电压", unit:"kV", range:"按国家标准电压等级"},
+ {sym:"U_{GN}", name:"发电机额定电压", unit:"kV", range:"比所在电网额定电压高5%"},
+ {sym:"U_{1N}", name:"变压器一次绕组额定电压", unit:"kV", range:"升压侧105%U_N，降压末端侧=U_N"},
+ {sym:"U_{2N}", name:"变压器二次绕组额定电压", unit:"kV", range:"105%~110%U_N"}
+],
+conditions:["整条线路允许有约10%的电压损耗，故电源侧设备需适当“垫高”电压来补偿压降。","受电设备的额定电压等于电力系统的额定电压。","变压器二次侧相当于下一段线路的“电源”，故需高于电网额定电压。"],
+intuition:["电沿线路输送会“掉电压”（允许掉约10%），为了让线路末端电压仍合格，位于线路首端的电源设备要把电压预先抬高5%。","发电机是电的“源头”，直接接在母线上向电网供电，所以它比电网额定电压高5%。","变压器一次侧是“用电者”——它在线路末端时就按电网额定电压取值（不垫高），在线路首端（升压变）时按电源对待垫高5%。","变压器二次侧是新一段线路的“电源”，要再垫5%；若这段线路长、压降大，就垫到10%。"],
+pitfalls:["升压变压器一次侧取1.05U_N，降压变压器一次侧取U_N，位置不同取值不同，最易混淆。","二次侧“长线路取110%、短线路取105%”，题干出现“较长/较短”是解题信号。","发电机额定电压不是U_N，而是1.05U_N（如10kV电网发电机为10.5kV）。"],
+mnemonic:"发电机、升压变一次、变压器二次都“垫高5%”；降压变一次“不垫”；二次长线再垫到10%。",
+exampleA:{
+ diff:"★",
+ question:"某10kV配电网，试确定：(1) 接于10kV母线的发电机额定电压；(2) 一台升压变压器的一次绕组额定电压；(3) 一台线路末端降压变压器的一次绕组额定电压；(4) 该降压变压器二次绕组额定电压（设二次侧供电线路较长）。",
+ steps:[
+  {t:"(1) 发电机额定电压", r:"\\(U_{GN}=1.05\\times10=10.5\\ \\text{kV}\\)", why:"发电机是电源，比电网额定电压高5%。"},
+  {t:"(2) 升压变压器一次绕组", r:"\\(U_{1N}=1.05\\times10=10.5\\ \\text{kV}\\)", why:"升压变位于线路首端，按电源对待高5%。"},
+  {t:"(3) 降压变压器一次绕组", r:"\\(U_{1N}=U_N=10\\ \\text{kV}\\)", why:"位于线路末端，性质上是电网的负荷，与电网额定电压相同。"},
+  {t:"(4) 降压变压器二次绕组", r:"\\(U_{2N}=1.1\\times10=11\\ \\text{kV}\\)", why:"二次侧是下一段线路的电源，线路较长故取110%U_N。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"为什么升压变压器一次绕组额定电压取1.05U_N，而末端降压变压器一次绕组取U_N？若某降压变压器二次侧供电线路较短，其二次绕组额定电压应为多少？",
+ solution:[
+  {t:"原因", r:"升压变压器一次绕组接在发电机出口（线路首端），它是电源侧，需要把电压预先抬高5%以补偿线路压降；而末端降压变压器一次绕组是电网的“负荷端”，其电压就取电网额定电压U_N。"},
+  {t:"二次侧取值", r:"供电线路较短时取 \\(U_{2N}=1.05U_N\\)；较长时才取1.10U_N。"}
+ ]
+}
+},
+{
+id:"n02", name:"电力系统中性点接地方式", chapter:"ch1", importance:"常考", kind:"概念",
+questionType:["选择","填空","简答"],
+formulas:[
+ {label:"中性点不接地系统单相金属性接地：非故障相对地电压", tex:"U'_b=U'_c=\\sqrt{3}\\,U_\\varphi\\;(=\\text{线电压})"},
+ {label:"中性点经消弧线圈接地：电感电流", tex:"I_L=\\dfrac{U_\\varphi}{X_L}"},
+ {label:"补偿方式判据（全/欠/过补偿）", tex:"I_L=I_C\\;(\\text{全})\\quad I_L<I_C\\;(\\text{欠})\\quad I_L>I_C\\;(\\text{过})"}
+],
+symbols:[
+ {sym:"U_\\varphi", name:"相电压", unit:"kV", range:"—"},
+ {sym:"I_L", name:"消弧线圈电感电流", unit:"A", range:"—"},
+ {sym:"I_C", name:"接地故障电容电流", unit:"A", range:"—"},
+ {sym:"X_L", name:"消弧线圈电抗", unit:"Ω", range:"—"}
+],
+conditions:["中性点不接地：适用于3~60kV系统；单相接地时允许继续运行不超过2h。","中性点经消弧线圈接地：单相接地电容电流超过允许值（架空线约>10A、电缆约>30A）时采用，通常取过补偿。","中性点直接接地：我国110kV及以上系统、380/220V低压系统。","中性点经电阻接地：主要用于配网，全电缆出线电容电流>30A时采用。"],
+intuition:["不接地系统一相碰地后，故障相对地电压降为0，另两相对地电压升到线电压（√3倍），但三线电压仍对称，故短时（≤2h）还能运行。","电容电流若较大（>5~30A）会形成电弧甚至弧光过电压，威胁绝缘，所以要用消弧线圈产生反相电感电流把它抵消掉。","直接接地系统一相接地即构成单相短路，电流很大，保护立即跳闸；好处是绝缘只需按相电压设计，省造价。","选哪种方式要综合权衡：供电可靠性、内过电压、对通信干扰、继电保护与人身安全。"],
+pitfalls:["不接地系统单相接地后“非故障相电压升√3倍”，但线电压仍对称——设备绝缘要按线电压设计。","消弧线圈通常采用过补偿（I_L>I_C），避免全补偿的串联谐振危险。","“小电流接地”含不接地与经消弧线圈接地，“大电流接地”是直接接地（及经低电阻接地），别混淆。"],
+mnemonic:"3~60kV不接地（可带病2小时）；110kV及以上直接接地；电容电流大就上消弧线圈（过补偿）。",
+exampleA:{
+ diff:"★",
+ question:"某35kV中性点不接地系统发生A相金属性接地。试问：(1) 故障相与非故障相对地电压各为多少？(2) 三相线电压是否对称？系统还能继续运行吗？",
+ steps:[
+  {t:"(1) 对地电压", r:"A相（故障相）对地电压降为0；B、C相对地电压升高为 \\(\\sqrt{3}\\times(35/\\sqrt{3})=35\\ \\text{kV}\\)，即等于线电压。", why:"中性点电位由0漂移到故障相电压，非故障相对地电压变为线电压。"},
+  {t:"(2) 线电压", r:"三相线电压仍对称，用户三相设备可继续运行。", why:"线电压是相电压之差，中性点漂移不影响线电压。"},
+  {t:"(3) 运行时间", r:"允许继续运行，但时间不超过2h。", why:"防止再发生另一点接地造成两点短路。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"为什么我国110kV及以上系统采用中性点直接接地，而35kV及以下系统多采用中性点不接地或经消弧线圈接地？",
+ solution:[
+  {t:"高压侧直接接地的理由", r:"电压等级越高，绝缘造价占比越大。直接接地后单相接地即短路、保护跳闸，设备绝缘只需按相电压设计，能显著降低造价。"},
+  {t:"低压侧不接地的理由", r:"35kV及以下系统单相接地电流小，短时带病运行可提高供电可靠性（用户少停电），故采用不接地或经消弧线圈接地的小电流接地方式。"}
+ ]
+}
+},
+{
+id:"n03", name:"电压等级与输送功率、距离的关系", chapter:"ch1", importance:"次常考", kind:"公式",
+questionType:["选择","填空","简答"],
+formulas:[
+ {label:"传输功率近似关系", tex:"S\\approx\\dfrac{10\\%\\,U_N^{2}}{l\\,z_0}"},
+ {label:"功率一定时", tex:"l\\propto U^{2}"},
+ {label:"距离一定时", tex:"S\\propto U^{2}"}
+],
+symbols:[
+ {sym:"S", name:"输送功率", unit:"MVA", range:"—"},
+ {sym:"U_N", name:"线路额定电压", unit:"kV", range:"—"},
+ {sym:"l", name:"输电距离", unit:"km", range:"—"},
+ {sym:"z_0", name:"单位长度阻抗", unit:"Ω/km", range:"—"}
+],
+conditions:["近似认为线路电压损耗不超过10%U_N。","用于按输送容量与距离初选电压等级。"],
+intuition:["同样一条线，允许压降是固定的10%U_N，电压等级越高，这“10%”对应的绝对电压就越大，能扛的功率就越大。","输送距离l固定时，电压翻倍，允许的功率损耗（正比U²）翻4倍，所以S∝U²。","反过来输送功率固定时，电压翻倍，同样的功率损耗占比下线路能拉长4倍，所以l∝U²。"],
+pitfalls:["是U²关系不是U关系——电压×2，容量/距离×4。","此式只用于初选电压等级的数量级估计，不是精确潮流计算。"],
+mnemonic:"电压翻一番，容量距离翻四番（平方关系）。",
+exampleA:{
+ diff:"★",
+ question:"某输送功率约20MW、距离约20km的负荷，试据此估计宜选用的电压等级（可选6/10/35kV）。",
+ steps:[
+  {t:"对照表", r:"按“电压等级—输送功率—距离”表：6kV约0.1~1.2MW、4~15km；10kV约0.2~2.0MW、6~20km；35kV约2.0~10MW、20~50km。", why:"20MW、20km远超10kV能力，需选35kV。"},
+  {t:"结论", r:"选用35kV电压等级供电。", why:"35kV覆盖2~10MW、20~50km，最匹配。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"若将某线路电压等级由110kV提高一倍到220kV，在输送距离不变时，其可输送功率大致变为原来的几倍？",
+ solution:[
+  {t:"分析", r:"距离l不变时 \\(S\\propto U^{2}\\)。"},
+  {t:"计算", r:"电压由110→220即变为2倍，则 \\(S\\propto 2^{2}=4\\) 倍，即可输送功率约为原来的4倍。"}
+ ]
+}
+},
+{
+id:"n04", name:"电能质量指标", chapter:"ch1", importance:"次常考", kind:"概念",
+questionType:["选择","填空","简答"],
+formulas:[
+ {label:"频率偏差允许值", tex:"\\Delta f=\\pm0.2\\ \\text{Hz}\\;(\\ge3000\\text{MW})\\quad \\pm0.5\\ \\text{Hz}\\;(<3000\\text{MW})"},
+ {label:"额定频率", tex:"f_N=50\\ \\text{Hz}"}
+],
+symbols:[
+ {sym:"\\Delta f", name:"频率偏差", unit:"Hz", range:"±0.2/±0.5Hz"},
+ {sym:"f_N", name:"额定频率", unit:"Hz", range:"50Hz"}
+],
+conditions:["电能质量三大指标：电压、频率、波形。","谐波电压限值按电压等级给出（0.38kV时THD≤5.0%等）。"],
+intuition:["频率反映有功平衡（P发=P用+ΔP→频率f）；电压反映无功平衡（Q发=Q用+ΔQ→电压U）。","频率偏了说明发电和用电不平衡，需要调发电出力。","波形畸变主要来自非线性负荷产生的谐波。"],
+pitfalls:["频率偏差是±0.2Hz（大系统）或±0.5Hz（小系统），不是±5%。","“有功↔频率、无功↔电压”的对应关系常考，别记反。"],
+mnemonic:"有功管频率、无功管电压；三大指标：电压、频率、波形。",
+exampleA:{
+ diff:"★",
+ question:"某装机容量大于3000MW的电力系统，其频率额定值与允许偏差是多少？",
+ steps:[
+  {t:"答案", r:"额定频率50Hz；系统容量≥3000MW时频率偏差为±0.2Hz。", why:"容量大的系统调频能力要求更高，允许偏差更小。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"简述电力系统“有功功率—频率”“无功功率—电压”之间的对应关系。",
+ solution:[
+  {t:"结论", r:"有功功率不平衡主要表现为系统频率偏移（P发=P用+ΔP↔f）；无功功率不平衡主要表现为电压偏移（Q发=Q用+ΔQ↔U）。"},
+  {t:"应用", r:"所以调频靠调节发电机有功出力，调压靠调节无功补偿（如并联电容器、调相机等）。"}
+ ]
+}
+},
+{
+id:"n05", name:"火力发电厂能量转换过程", chapter:"ch2", importance:"常考", kind:"概念",
+questionType:["选择","填空"],
+formulas:[
+ {label:"能量转换链", tex:"\\text{化学能}\\xrightarrow{\\text{锅炉燃烧}}\\text{热能}\\xrightarrow{\\text{汽轮机膨胀}}\\text{机械能}\\xrightarrow{\\text{发电机切割磁力线}}\\text{电能}"}
+],
+symbols:[],
+conditions:["三大主机：锅炉、汽轮机、发电机。","凝汽式与热电联产的区别在于是否抽出做过功的蒸汽供热。"],
+intuition:["煤在锅炉里烧，把水加热成高压高温蒸汽（化学能→热能）。","蒸汽冲进汽轮机，推动叶片旋转（热能→机械能）。","汽轮机带动同轴发电机，切割磁力线发电（机械能→电能）。"],
+pitfalls:["顺序是化学能→热能→机械能→电能，不能把机械能、热能次序写反。","核电是“核裂变能→热能→机械能→电能”，后三段与火电相同，反应堆相当于锅炉。"],
+mnemonic:"化—热—机—电，四步走。",
+exampleA:{
+ diff:"★",
+ question:"写出火力发电厂的能量转换全过程，并指出三大主机分别完成哪一步转换。",
+ steps:[
+  {t:"过程", r:"燃料化学能 →(锅炉燃烧)→ 热能 →(汽轮机膨胀)→ 机械能 →(发电机)→ 电能。"},
+  {t:"三大主机", r:"锅炉完成化学能→热能；汽轮机完成热能→机械能；发电机完成机械能→电能。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"核电厂与火电厂在能量转换方式上有何异同？",
+ solution:[
+  {t:"相同点", r:"后三段完全相同：热能→机械能→电能。"},
+  {t:"不同点", r:"火电厂用锅炉燃烧把化学能变热能；核电厂用核反应堆把核裂变能变热能，核反应堆相当于火电厂的锅炉。"}
+ ]
+}
+},
+{
+id:"n06", name:"各类发电厂技术经济特点与负荷位置", chapter:"ch2", importance:"了解", kind:"概念",
+questionType:["选择","简答"],
+formulas:[
+ {label:"抽水蓄能电站综合效率", tex:"\\eta=67\\%\\sim76\\%"}
+],
+symbols:[
+ {sym:"\\eta", name:"抽水蓄能电站综合效率", unit:"%", range:"67%~76%"}
+],
+conditions:["基荷：核电站、大型凝汽式、径流式水电站。","腰荷：中型凝汽式、部分水电站、燃气—蒸汽联合循环。","峰荷：水电站、抽水蓄能、小型凝汽式、燃气轮机。"],
+intuition:["火电有最小技术出力限制、启停慢（50MW机组冷态启动带满需约6h），不宜频繁启停，适合带基荷。","水电启停快（停机到满负荷仅1~2min），出力灵活，适合调峰调频。","核电基本持续满功率运行，总担基荷；需配抽水蓄能等调峰。"],
+pitfalls:["“启停快的是水电，慢的是火电/核电”别记反。","抽水蓄能是“调峰填谷”，不是单纯发电厂。"],
+mnemonic:"核电基荷、火电腰/基荷、水电峰荷；水电调峰调频，抽蓄填谷。",
+exampleA:{
+ diff:"★",
+ question:"从运行特性角度，说明为什么水电站适合承担调峰、调频，而核电站总承担基荷。",
+ steps:[
+  {t:"水电站", r:"启停机迅速（约1~2min到满负荷），出力调节范围大且高效，故适合调峰、调频。"},
+  {t:"核电站", r:"基本连续满功率运行、不便于频繁调节，故总承担基荷。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"抽水蓄能电站在电力系统中的作用是什么？",
+ solution:[
+  {t:"作用", r:"调峰填谷：低谷时把下库水抽到上库（用电），高峰时放水发电，削峰填谷；同时可承担系统备用、调频、调相任务。"},
+  {t:"综合效益", r:"综合效率约67%~76%；可兼顾灌溉等综合利用而不损失发电能力。"}
+ ]
+}
+},
+{
+id:"n07", name:"电气主接线的基本接线形式", chapter:"ch3", importance:"常考", kind:"概念",
+questionType:["选择","简答"],
+formulas:[],
+symbols:[],
+conditions:["有汇流母线：单母线、单母线分段、双母线、双母线分段、增设旁路母线/旁路隔离开关、一台半断路器接线、变压器母线组接线。","无汇流母线：单元接线（及扩大单元）、桥形接线（内桥/外桥）、角形接线。","对主接线要求：安全性、可靠性、灵活性、经济性。"],
+intuition:["母线是“汇流排”，起汇集与分配电能作用；有母线就方便扩建、切换，但母线故障影响面大。","单母线最简单便宜，但母线或隔离开关检修时全站停电。","双母线用母联QF在两组母线间切换，检修一组母线可不中断供电。","一台半断路器接线（3/2接线）每串3台断路器带2回路，可靠性最高但投资大，用于超高压大电厂。"],
+pitfalls:["“单母线分段”能减小母线检修/故障停电范围，但断路器检修时该回路仍要停电。","“旁路母线”的作用是不停电检修进出线断路器。","内桥接线：桥连断路器在变压器侧；外桥接线：桥连断路器在线路侧——记住“内桥靠变，外桥靠线”。"],
+mnemonic:"有母线分单/双（可分段、可带旁路、可3/2），无母线有单元/桥/角形。",
+exampleA:{
+ diff:"★",
+ question:"比较单母线接线与单母线分段接线在可靠性上的主要差别。",
+ steps:[
+  {t:"单母线", r:"母线故障或检修、母线侧隔离开关检修时，全部停电；断路器检修该回路也停电。", why:"无分段，任何母线侧故障波及全站。"},
+  {t:"单母线分段", r:"加分段断路器后，某段母线故障/检修只停该段，另一段可继续供电，停电范围缩小。", why:"分段断路器把母线分成独立两段。"},
+  {t:"局限", r:"两种接线在断路器检修时该回路都要停电。", why:"需靠旁路母线才可实现不停电检修断路器。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"“旁路母线”和“双母线”各解决什么主要问题？",
+ solution:[
+  {t:"旁路母线", r:"解决不停电检修进出线断路器的问题。"},
+  {t:"双母线", r:"解决检修一组母线时回路不中断供电、提高运行灵活性（倒母线）的问题，便于扩建。"}
+ ]
+}
+},
+{
+id:"n08", name:"断路器与隔离开关的操作顺序", chapter:"ch3", importance:"常考", kind:"规则",
+questionType:["选择","填空","判断"],
+formulas:[],
+symbols:[],
+conditions:["隔离开关无灭弧装置，一般不允许带负荷操作（不能分合负荷电流）。","隔离开关可用来分合一定的小电流：空载变压器励磁电流≤2A、空载线路电容电流≤5A、电压互感器与避雷器等。"],
+intuition:["隔离开关只起“隔离电源、形成明显断口”的作用，不能断弧。","断路器有灭弧装置，能分合负荷电流与短路电流，是真正的“开关”。","所以送电时先用隔离开关把回路连通（这时无电流），再合断路器；停电时先断断路器（断开电流），再拉隔离开关（无电流下操作）。"],
+pitfalls:["送电：先合隔离开关（两侧）→再合断路器；停电：先断断路器→再断隔离开关，顺序不能反。","带负荷拉隔离开关是严重误操作（可能拉弧）。"],
+mnemonic:"送电“隔离开关→断路器”，停电“断路器→隔离开关”（隔离开关永远在无流时操作）。",
+exampleA:{
+ diff:"★",
+ question:"写出某回路从停电状态送电、以及从运行状态停电检修的正确操作顺序。",
+ steps:[
+  {t:"送电", r:"先合上断路器两侧的隔离开关，再合断路器。", why:"隔离开关无灭弧能力，必须在无电流状态下操作。"},
+  {t:"停电检修", r:"先断开断路器，再断开断路器两侧的隔离开关；待线路对方停电后再合接地刀闸。", why:"先用断路器切断电流，再在无电流时拉隔离开关。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"为什么隔离开关不允许带负荷操作？它能操作哪些小电流？",
+ solution:[
+  {t:"原因", r:"隔离开关没有灭弧装置，带负荷拉合会产生电弧，烧毁设备并危及人身。"},
+  {t:"允许操作的小电流", r:"空载变压器励磁电流不超过2A、空载线路电容电流不超过5A，以及电压互感器、避雷器等小电流回路。"}
+ ]
+}
+},
+{
+id:"n09", name:"保护接地装置电阻的允许值", chapter:"ch3", importance:"次常考", kind:"公式",
+questionType:["选择","填空","计算"],
+formulas:[
+ {label:"大接地电流系统", tex:"R_E\\le\\dfrac{2000}{I}\\;(I>4000\\text{A 时取 }R_E\\le0.5\\Omega)"},
+ {label:"小接地电流系统（仅高压设备）", tex:"R_E\\le\\dfrac{250}{I}"},
+ {label:"小接地电流系统（高低压设备共用）", tex:"R_E\\le\\dfrac{120}{I}"},
+ {label:"一般要求", tex:"R_E\\le10\\Omega\\;(1000\\text{V以下最好}\\le4\\Omega)"}
+],
+symbols:[
+ {sym:"R_E", name:"接地装置电阻", unit:"Ω", range:"一般≤10Ω，1000V以下最好≤4Ω"},
+ {sym:"I", name:"单相接地电流", unit:"A", range:"—"}
+],
+conditions:["大接地电流系统：单相接地时接地网电压不超过2000V。","小接地电流系统：接地装置仅用于高压设备时接地电压≤250V；高低压共用时≤120V。"],
+intuition:["接地电阻越小，故障时设备外壳对地电压越低，人越安全。","限制条件是“接地电压不超过安全上限”（2000V/250V/120V），所以用 U上限÷I 得到R_E上限。","大接地系统接地电流I很大，故要求R_E很小（甚至≤0.5Ω）。"],
+pitfalls:["大接地系统是2000V、小接地系统高压是250V、高低压共用是120V，三档别混。","I>4000A时大接地系统直接取R_E≤0.5Ω。"],
+mnemonic:"大接地2000/I，小接地250/I（共用120/I），一般≤10Ω，低压最好≤4Ω。",
+exampleA:{
+ diff:"★",
+ question:"某大接地电流系统单相接地电流I=5000A，试确定接地电阻允许值。",
+ steps:[
+  {t:"判断", r:"I=5000A>4000A，可直接取 \\(R_E\\le0.5\\Omega\\)。", why:"规程规定大接地系统I>4000A时取0.5Ω。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"某小接地电流系统，接地装置仅用于高压设备，单相接地电流I=20A，求接地电阻允许值。",
+ solution:[
+  {t:"公式", r:"小接地电流系统仅高压设备：\\(R_E\\le\\dfrac{250}{I}\\)。"},
+  {t:"计算", r:"\\(R_E\\le\\dfrac{250}{20}=12.5\\Omega\\)，同时满足一般≤10Ω，故取 \\(R_E\\le10\\Omega\\)。"}
+ ]
+}
+},
+{
+id:"n10", name:"电流互感器与电压互感器运行特点", chapter:"ch3", importance:"次常考", kind:"概念",
+questionType:["选择","填空","判断"],
+formulas:[
+ {label:"电流互感器二次额定电流", tex:"I_{2N}=5\\ \\text{A}\\ (\\text{或 }1\\text{A})"},
+ {label:"电压互感器二次额定电压", tex:"U_{2N}=100\\ \\text{V}\\ (\\text{或 }100/\\sqrt{3}\\ \\text{V})"}
+],
+symbols:[
+ {sym:"I_{2N}", name:"电流互感器二次额定电流", unit:"A", range:"5A或1A"},
+ {sym:"U_{2N}", name:"电压互感器二次额定电压", unit:"V", range:"100V或100/√3V"}
+],
+conditions:["电流互感器（TA，文字符号CT）二次绕组不能开路——视为“电流源”。","电压互感器（TV，文字符号PT）二次绕组不能短路——视为“电压源”。"],
+intuition:["TA一次电流很大，二次按比例变小（5A/1A），若二次开路，一次电流全部励磁，铁芯饱和、二次感应高压，会击穿绝缘伤人。","TV一次电压很高，二次降到100V，若二次短路，会流过很大电流烧毁线圈。","互感器把高电压大电流变成低电压小电流，供测量仪表和继电保护，并隔离高、低压，保证安全。"],
+pitfalls:["TA“不能开路”，TV“不能短路”——正好相反，最易记反。","文字符号：TA=电流互感器(CT)、TV=电压互感器(PT)。"],
+mnemonic:"电流互感器是电流源——怕开路；电压互感器是电压源——怕短路。",
+exampleA:{
+ diff:"★",
+ question:"说明电流互感器二次侧为什么不能开路，电压互感器二次侧为什么不能短路。",
+ steps:[
+  {t:"TA不能开路", r:"TA一次电流由一次回路决定，二次开路时该电流全部成为励磁电流，铁芯饱和，二次感应很高电压，危及绝缘与人身安全。"},
+  {t:"TV不能短路", r:"TV二次短路会产生很大短路电流，烧毁线圈及保险。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"某测量回路需将10kV电压引入仪表。电压互感器二次额定电压通常取多少？电流互感器二次额定电流通常取多少？",
+ solution:[
+  {t:"TV", r:"二次额定电压通常取100V（或100/√3V）。"},
+  {t:"TA", r:"二次额定电流通常取5A或1A。"}
+ ]
+}
+},
+{
+id:"n11", name:"低压配电网的保护接零（TN方式）", chapter:"ch4", importance:"常考", kind:"概念",
+questionType:["选择","简答","判断"],
+formulas:[],
+symbols:[],
+conditions:["保护接零用于中性点直接接地的低压配电网（TN方式）。","TN-S：N与PE分开（五线制），外壳接PE。","TN-C：N与PE合并为PEN（四线制），外壳接PEN。","TN-C-S：前段合并后段分开（四线半制）。","零线上不允许安装保护装置和熔断器，零线应多重接地；同一台变压器供电范围内不允许TT与TN混用。"],
+intuition:["保护接零是把设备外壳接到零线，一旦碰壳即形成火线—外壳—零线的金属回路，短路电流很大，保护迅速跳闸切除故障。","TN-S的PE线无电流，外壳对地电位为零，用于精密检测、高层建筑等。","TN-C的PEN线流不平衡电流，外壳正常也带一定电压，用于一般场所。"],
+pitfalls:["“保护接地”是外壳接地，“保护接零”是外壳接零线——保护接零是保护接地的一种（TN），别把两者当成互斥。","TN-C是四线（PEN），TN-S是五线（N、PE分开）。","零线不能装熔断器、不能断开。"],
+mnemonic:"S=分开(五线)、C=合并(四线)、C-S=先合后分；零线不断不保险。",
+exampleA:{
+ diff:"★",
+ question:"比较TN-S与TN-C系统的结构及主要特点。",
+ steps:[
+  {t:"TN-S", r:"N与PE分开（五线制），设备外壳接PE、中性点接N。PE线无电流，外壳对地电位为零，用于数据处理、精密检测、高层建筑等场所。"},
+  {t:"TN-C", r:"N与PE合并为PEN（四线制），设备中性点和外壳都接PEN。正常时不平衡电流、谐波流过PEN，外壳对地带一定电压，用于一般场所。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"为什么保护接零系统中，零线上不允许安装熔断器和开关？",
+ solution:[
+  {t:"原因", r:"零线是碰壳故障电流的返回通路，若零线被熔断器断开或开关切断，设备外壳失去接零保护，一旦漏电将长期带电，危及人身安全。所以零线必须可靠连通并多重接地。"}
+ ]
+}
+},
+{
+id:"n12", name:"IT、TT、TN三种接地方式", chapter:"ch4", importance:"次常考", kind:"概念",
+questionType:["选择","简答"],
+formulas:[
+ {label:"TT方式接地电压近似", tex:"U_E=I_E\\cdot R_E\\;(R_E\\ll Z\\text{ 时})"}
+],
+symbols:[
+ {sym:"R_E", name:"设备外壳接地电阻", unit:"Ω", range:"RE<10Ω时可将接地电压限制在安全范围"},
+ {sym:"I_E", name:"接地电流", unit:"A", range:"—"},
+ {sym:"U_E", name:"设备外壳对地电压", unit:"V", range:"—"}
+],
+conditions:["IT：电源中性点不接地或经高阻抗接地，设备金属外壳接地（字母I=中性点不接地/高阻抗，T=外壳接地）。","TT：电源中性点接地，设备金属外壳接地。","TN：电源中性点接地，设备金属外壳接零。"],
+intuition:["第一个字母描述电源中性点对地关系：I=绝缘(不接地)，T=接地。","第二个字母描述设备外壳：T=直接接地，N=接零线。","IT靠降低接地电阻RE限制外壳电压；TT靠外壳独立接地，但接地电流可能小于负荷电流、保护不能可靠动作，故大容量低压不宜用TT。"],
+pitfalls:["字母含义：I=中性点不接地，T=外壳接地，N=外壳接零，别记反。","TT用于高压系统普遍，但较大容量低压设备用TT不妥（接地电流不够大，保护不动作）。"],
+mnemonic:"前字母看电源（I绝缘/T接地），后字母看外壳（T接地/N接零）。",
+exampleA:{
+ diff:"★",
+ question:"解释IT、TT、TN三种接地方式各自的字母含义。",
+ steps:[
+  {t:"IT", r:"I=电源中性点不接地或经高阻抗接地，T=设备金属外壳接地。"},
+  {t:"TT", r:"第一个T=电源中性点接地，第二个T=设备金属外壳接地。"},
+  {t:"TN", r:"T=电源中性点接地，N=设备金属外壳接零（保护接零）。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"为什么对较大容量电器的低压系统不宜采用TT接地方式？",
+ solution:[
+  {t:"原因", r:"TT系统接地电流受电源中性点接地电阻r0与设备接地电阻RE共同限制。以相电压220V、r0=RE=4Ω为例，接地电流I_E=220/(4+4)=27.5A，可能小于负荷电流，熔断器/保护不能正确动作，外壳对地电压长期存在，不安全。"}
+ ]
+}
+},
+{
+id:"n13", name:"计算负荷与需要系数法", chapter:"ch5", importance:"常考", kind:"公式",
+questionType:["计算","选择","填空"],
+formulas:[
+ {label:"有功计算负荷", tex:"P_{ca}=K_d\\sum P_e"},
+ {label:"无功计算负荷", tex:"Q_{ca}=P_{ca}\\tan\\varphi"},
+ {label:"视在计算负荷", tex:"S_{ca}=\\dfrac{P_{ca}}{\\cos\\varphi}=\\sqrt{P_{ca}^{2}+Q_{ca}^{2}}"},
+ {label:"计算电流", tex:"I_{ca}=\\dfrac{S_{ca}}{\\sqrt{3}\\,U_N}"}
+],
+symbols:[
+ {sym:"P_{ca}", name:"有功计算负荷", unit:"kW", range:"—"},
+ {sym:"Q_{ca}", name:"无功计算负荷", unit:"kvar", range:"—"},
+ {sym:"S_{ca}", name:"视在计算负荷", unit:"kVA", range:"—"},
+ {sym:"K_d", name:"需要系数", unit:"—", range:"查附录表3~5，0~1"},
+ {sym:"\\sum P_e", name:"设备额定容量之和（不含备用）", unit:"kW", range:"—"},
+ {sym:"\\tan\\varphi", name:"功率因数角正切", unit:"—", range:"查表"}
+],
+conditions:["需要系数法按“由负荷端逐级向电源端”计算。","计算负荷取半小时平均负荷的最大值（P30），作为按发热条件选择导线的依据。","设备台数很少（n<3）时，取设备额定容量之和作为计算负荷，或用较大Kd(0.85~1)。"],
+intuition:["一台设备不会一直满载、多台设备也不会同时满载，所以不能把额定功率简单相加，要用需要系数Kd打个折。","Kd把“同时使用、负荷率、线路效率、设备平均效率”等因素一股脑打包成一个统计系数。","先算有功Pca，再用tanφ配出无功Qca，最后合成视在Sca。"],
+pitfalls:["ΣPe不包括备用设备容量。","Qca=Pca·tanφ用的是“组平均功率因数角”，不是单台设备的。","需要系数法算的是“计算负荷”，不是瞬时负荷。"],
+mnemonic:"先P后Q再S，S=√(P²+Q²)；需要系数Kd查表。",
+exampleA:{
+ diff:"★★",
+ question:"某机修车间380V线路上接有金属切削机床电动机20台共50kW（Kd=0.2，cosφ=0.5）。试求该组的有功、无功、视在计算负荷。",
+ steps:[
+  {t:"(1) 有功计算负荷", r:"\\(P_{ca}=K_d\\sum P_e=0.2\\times50=10\\ \\text{kW}\\)", why:"需要系数法：Pca=KdΣPe。"},
+  {t:"(2) 无功计算负荷", r:"\\(Q_{ca}=P_{ca}\\tan\\varphi=10\\times1.73=17.3\\ \\text{kvar}\\)", why:"cosφ=0.5对应tanφ=1.73。"},
+  {t:"(3) 视在计算负荷", r:"\\(S_{ca}=P_{ca}/\\cos\\varphi=10/0.5=20\\ \\text{kVA}\\)", why:"Sca=Pca/cosφ。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"为什么设备台数很少时，需要系数Kd宜取较大值（甚至Kd=1）？",
+ solution:[
+  {t:"原因", r:"台数少时，设备同时投入且接近满载的概率大，负荷叠加明显，故Kd应取大值；单台设备总会满载运行，取Kd=1，其计算负荷即设备容量除以效率（Pca=Pe/η）。"}
+ ]
+}
+},
+{
+id:"n14", name:"用电设备额定容量（设备容量）的换算", chapter:"ch5", importance:"常考", kind:"公式",
+questionType:["计算","选择","填空"],
+formulas:[
+ {label:"长期/短时工作制", tex:"P_e=P_N"},
+ {label:"吊车电动机（统一换算到ε=25%）", tex:"P_e=2P_N\\sqrt{\\varepsilon_N}"},
+ {label:"电焊机（统一换算到ε=100%）", tex:"P_e=P_N\\sqrt{\\varepsilon_N}=S_N\\cos\\varphi_N\\sqrt{\\varepsilon_N}"},
+ {label:"电炉变压器", tex:"P_e=P_N=S_N\\cos\\varphi_N"},
+ {label:"荧光灯（含镇流器20%）", tex:"P_e=1.2P_N"}
+],
+symbols:[
+ {sym:"P_N", name:"铭牌额定功率", unit:"kW", range:"—"},
+ {sym:"\\varepsilon_N", name:"铭牌暂载率（负荷持续率）", unit:"—", range:"0~1"},
+ {sym:"S_N", name:"额定容量", unit:"kVA", range:"—"}
+],
+conditions:["反复短时工作制设备需换算到统一的负荷持续率后再相加。","吊车/电葫芦统一换算到ε=25%；电焊机统一换算到ε=100%。","单相设备总容量超过三相设备总容量15%时，按三倍最大相负荷换算为等效三相容量。"],
+intuition:["暂载率不同、发热条件就不同，不能把铭牌功率直接相加，必须换算到同一“工作强度”下比较。","吊车标准暂载率取25%，电焊机取100%，换算原则是“同一发热条件下功率相等”（P²·ε不变，即Pe=PN√(εN/ε)）。"],
+pitfalls:["吊车是“×2×√εN”（ε=25%），电焊机是“×√εN”（ε=100%），系数2别丢。","电炉变压器、电焊变压器要乘cosφN（由容量kVA换算成功率kW）。","荧光灯×1.2、高压汞灯/金属卤化物灯×1.1，是含镇流器损耗。"],
+mnemonic:"吊车25%乘2根号，电焊100%只根号；电炉电焊乘cosφ。",
+exampleA:{
+ diff:"★★",
+ question:"某电葫芦4个共3kW，铭牌暂载率εN=40%。试求统一换算到ε=25%后的设备容量。",
+ steps:[
+  {t:"换算", r:"\\(P_e=2P_N\\sqrt{\\varepsilon_N}=2\\times3\\times\\sqrt{0.4}=3.79\\ \\text{kW}\\)", why:"吊车统一换算到ε=25%，Pe=2PN√εN。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"一台电焊机铭牌容量SN=20kVA、cosφN=0.6、暂载率εN=50%，求统一换算到ε=100%后的设备容量。",
+ solution:[
+  {t:"换算", r:"\\(P_e=S_N\\cos\\varphi_N\\sqrt{\\varepsilon_N}=20\\times0.6\\times\\sqrt{0.5}=12\\times0.707=8.49\\ \\text{kW}\\)。", why:"电焊机换算到ε=100%，且要把容量kVA乘cosφN变成有功kW。"}
+ ]
+}
+},
+{
+id:"n15", name:"无功功率补偿容量", chapter:"ch5", importance:"常考", kind:"公式",
+questionType:["计算","选择"],
+formulas:[
+ {label:"补偿容量", tex:"Q_c=\\alpha P_{ca}(\\tan\\varphi_1-\\tan\\varphi_2)"},
+ {label:"电容器个数", tex:"n=\\dfrac{Q_c}{Q_{c1}}"},
+ {label:"实际电压下电容器容量修正", tex:"Q_e=Q_N\\left(\\dfrac{U}{U_N}\\right)^{2}"}
+],
+symbols:[
+ {sym:"Q_c", name:"无功补偿容量", unit:"kvar", range:"—"},
+ {sym:"P_{ca}", name:"最大有功计算负荷", unit:"kW", range:"—"},
+ {sym:"\\alpha", name:"月平均有功负荷系数", unit:"—", range:"0.7~0.75"},
+ {sym:"\\varphi_1,\\varphi_2", name:"补偿前、后平均功率因数角", unit:"—", range:"—"},
+ {sym:"Q_{c1}", name:"单只电容器容量", unit:"kvar", range:"—"},
+ {sym:"U,U_N", name:"实际运行电压、电容器额定电压", unit:"kV", range:"—"}
+],
+conditions:["并联电容器补偿是目前工业企业广泛采用的补偿装置。","三相电容器个数取相近偏大的整数；单相电容器个数取3的整数倍。","相同电容器，三角形接线补偿容量为星形接线的3倍，故多接成三角形。"],
+intuition:["补偿前功率因数角φ1太大，说明无功多；补偿后想达到φ2，需要“减掉”的无功就是αPca(tanφ1−tanφ2)。","功率因数角的正切值tanφ=Q/P，所以补偿容量就是“补偿前后Q的差值”。","电容器实际容量与其电压平方成正比，降压使用会损失补偿容量。"],
+pitfalls:["公式用tanφ1−tanφ2（角的正切之差），不是cosφ直接相减。","三相电容器n取偏大整数、单相取3的倍数。","降压使用时 Qe=QN(U/UN)²，会明显缩水，尽量避免降压使用。"],
+mnemonic:"补多少=αPca×(tanφ前−tanφ后)；个数=总量÷单只。",
+exampleA:{
+ diff:"★★",
+ question:"某工厂计算负荷2400kW，平均功率因数0.67，要求提高到0.9（10kV侧固定补偿）。若采用BWF-10.5-40-1型电容器（单只40kvar），取α=0.75，求需装设的电容器个数。",
+ steps:[
+  {t:"(1) 求正切值", r:"\\(\\tan\\varphi_1=\\tan(\\arccos0.67)=1.108\\)，\\(\\tan\\varphi_2=\\tan(\\arccos0.9)=0.484\\)", why:"把cosφ换算成tanφ。"},
+  {t:"(2) 补偿容量", r:"\\(Q_c=\\alpha P_{ca}(\\tan\\varphi_1-\\tan\\varphi_2)=0.75\\times2400\\times(1.108-0.484)=1122.66\\ \\text{kvar}\\)", why:"补偿容量公式。"},
+  {t:"(3) 个数", r:"\\(n=Q_c/Q_{c1}=1122.66/40\\approx30\\) 个，每相装设10个。", why:"三相电容器取相近偏大的整数。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"某额定电压10.5kV、额定容量10kvar的电容器用在6kV系统中，其实际补偿容量是多少？",
+ solution:[
+  {t:"修正", r:"\\(Q_e=Q_N(U/U_N)^{2}=10\\times(6/10.5)^{2}=10\\times0.327=3.27\\ \\text{kvar}\\)。", why:"容量与电压平方成正比，降压使用严重缩水，应避免。"}
+ ]
+}
+},
+{
+id:"n16", name:"功率因数的计算", chapter:"ch5", importance:"常考", kind:"公式",
+questionType:["计算","选择","填空"],
+formulas:[
+ {label:"瞬时功率因数", tex:"\\cos\\varphi=\\dfrac{P}{\\sqrt{3}\\,U\\,I}"},
+ {label:"平均功率因数（已投产，按电能表）", tex:"\\cos\\varphi=\\dfrac{W_a}{\\sqrt{W_a^{2}+W_r^{2}}}"},
+ {label:"最大负荷时功率因数", tex:"\\cos\\varphi=\\dfrac{P_{ca}}{S_{ca}}=\\dfrac{P_{ca}}{\\sqrt{P_{ca}^{2}+Q_{ca}^{2}}}"},
+ {label:"设计用平均功率因数", tex:"\\cos\\varphi=\\dfrac{\\alpha P_{ca}}{\\sqrt{(\\alpha P_{ca})^{2}+(\\beta Q_{ca})^{2}}}"}
+],
+symbols:[
+ {sym:"P", name:"三相有功功率读数", unit:"kW", range:"—"},
+ {sym:"U,I", name:"线电压、线电流读数", unit:"kV,A", range:"—"},
+ {sym:"W_a,W_r", name:"有功电能、无功电能", unit:"kW·h,kvar·h", range:"—"},
+ {sym:"\\alpha,\\beta", name:"有功、无功负荷系数", unit:"—", range:"α0.7~0.75，β0.76~0.82"}
+],
+conditions:["供电部门按月平均功率因数调整电费，故平均功率因数是重要经济指标。","功率因数低会使总电流增大、线损增大、电压损耗增大、设备容量不能充分利用。"],
+intuition:["cosφ就是“有功占视在的比例”，有功做得越多、无功拖得越少，cosφ越高。","已投产企业用“有功电量÷视在电量”算月平均功率因数；设计阶段用计算负荷配合负荷系数估算。"],
+pitfalls:["平均功率因数公式分母是√(Wa²+Wr²)，不是Wa+Wr。","cosφ=P/S中S是视在功率，别漏了无功的贡献。"],
+mnemonic:"cosφ=有功/视在；月均=有功电量/√(有功电量²+无功电量²)。",
+exampleA:{
+ diff:"★",
+ question:"某企业月有功电能Wa=800万kW·h，无功电能Wr=600万kvar·h，求月平均功率因数。",
+ steps:[
+  {t:"代入", r:"\\(\\cos\\varphi=\\dfrac{W_a}{\\sqrt{W_a^{2}+W_r^{2}}}=\\dfrac{800}{\\sqrt{800^{2}+600^{2}}}=0.8\\)", why:"平均功率因数按电能表读数计算。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"某企业有功计算负荷Pca=1200kW，无功计算负荷Qca=900kvar，求最大负荷时的功率因数。",
+ solution:[
+  {t:"计算", r:"\\(\\cos\\varphi=\\dfrac{P_{ca}}{\\sqrt{P_{ca}^{2}+Q_{ca}^{2}}}=\\dfrac{1200}{\\sqrt{1200^{2}+900^{2}}}=\\dfrac{1200}{1500}=0.8\\)。"}
+ ]
+}
+},
+{
+id:"n17", name:"年最大负荷利用小时数", chapter:"ch5", importance:"次常考", kind:"公式",
+questionType:["计算","填空","选择"],
+formulas:[
+ {label:"年最大负荷利用小时数", tex:"T_{max}=\\dfrac{A}{P_{max}}=\\dfrac{W}{P_{30}}"},
+ {label:"平均负荷", tex:"P_{av}=\\dfrac{W}{t}\\;(\\text{年})P_{av}=\\dfrac{W_a}{8760}"}
+],
+symbols:[
+ {sym:"T_{max}", name:"年最大负荷利用小时数", unit:"h", range:"假想时间"},
+ {sym:"A(W)", name:"全年实际消耗电能", unit:"kW·h", range:"—"},
+ {sym:"P_{max}(P_{30})", name:"年最大负荷（半小时最大负荷）", unit:"kW", range:"—"}
+],
+conditions:["年最大负荷Pmax即全年负荷最大工作班内消耗电能最大的半小时平均功率（P30）。","Tmax是假想时间：负荷按Pmax持续运行Tmax小时所耗电能恰等于全年实际电能。"],
+intuition:["把全年电量A“摊”到最大负荷Pmax上，摊出来的时间就是Tmax。","Tmax越大，说明负荷越平稳、越接近全年满负荷运行。"],
+pitfalls:["Tmax=A/Pmax用的是年最大负荷P30，不是平均负荷。","单位统一（A用kW·h，P用kW，则Tmax单位为h）。"],
+mnemonic:"利用小时=年电量÷最大负荷。",
+exampleA:{
+ diff:"★",
+ question:"某厂年消耗电能A=5000万kW·h，年最大负荷Pmax=8000kW，求年最大负荷利用小时数。",
+ steps:[
+  {t:"计算", r:"\\(T_{max}=\\dfrac{A}{P_{max}}=\\dfrac{5\\times10^{7}}{8000}=6250\\ \\text{h}\\)", why:"利用小时=年电量÷最大负荷。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"某厂年平均负荷Pav=3000kW，求其全年消耗电能。",
+ solution:[
+  {t:"计算", r:"\\(W_a=P_{av}\\times8760=3000\\times8760=2.628\\times10^{7}\\ \\text{kW·h}=2628\\ \\text{万kW·h}\\)。"}
+ ]
+}
+},
+{
+id:"n18", name:"变压器功率损耗的估算", chapter:"ch5", importance:"次常考", kind:"公式",
+questionType:["计算","填空"],
+formulas:[
+ {label:"低损耗变压器（SL7/S7/S9/S10）", tex:"\\Delta P_T\\approx0.015S_{ca3}\\ \\text{kW},\\quad \\Delta Q_T\\approx0.06S_{ca3}\\ \\text{kvar}"},
+ {label:"旧式变压器（SJL1等）", tex:"\\Delta P_T\\approx0.02S_{ca3}\\ \\text{kW},\\quad \\Delta Q_T\\approx0.08S_{ca3}\\ \\text{kvar}"}
+],
+symbols:[
+ {sym:"\\Delta P_T", name:"变压器有功损耗", unit:"kW", range:"—"},
+ {sym:"\\Delta Q_T", name:"变压器无功损耗", unit:"kvar", range:"—"},
+ {sym:"S_{ca3}", name:"变压器低压母线上的计算负荷", unit:"kVA", range:"—"}
+],
+conditions:["计算负荷时车间变压器尚未选出，无法用理论公式，故用经验公式估算。","用于由低压侧计算负荷推算变压器高压侧计算负荷。"],
+intuition:["选变压器前还不知道它的短路损耗、空载损耗，只能按容量比例“粗估”损耗。","低损耗变压器损耗更小，系数取0.015/0.06；旧式取0.02/0.08。"],
+pitfalls:["ΔPT是kW、ΔQT是kvar，系数不同别写反。","Sca3是低压母线计算负荷，单位kVA。"],
+mnemonic:"低损耗15/60，旧式20/80（千分之比）。",
+exampleA:{
+ diff:"★",
+ question:"某车间变电所低压母线计算负荷Sca3=800kVA，采用低损耗变压器，试估算其有功、无功损耗。",
+ steps:[
+  {t:"有功", r:"\\(\\Delta P_T\\approx0.015\\times800=12\\ \\text{kW}\\)"},
+  {t:"无功", r:"\\(\\Delta Q_T\\approx0.06\\times800=48\\ \\text{kvar}\\)"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"已知某变压器低压侧计算负荷Sca3=500kVA、低损耗变压器，低压侧Pca3=400kW、Qca3=300kvar，求高压侧计算负荷Pca4、Qca4。",
+ solution:[
+  {t:"损耗", r:"\\(\\Delta P_T=0.015\\times500=7.5\\text{kW}\\)，\\(\\Delta Q_T=0.06\\times500=30\\text{kvar}\\)。"},
+  {t:"高压侧", r:"\\(P_{ca4}=P_{ca3}+\\Delta P_T=400+7.5=407.5\\text{kW}\\)，\\(Q_{ca4}=Q_{ca3}+\\Delta Q_T=300+30=330\\text{kvar}\\)。"}
+ ]
+}
+},
+{
+id:"n19", name:"多级计算负荷的汇总（同时系数KΣ）", chapter:"ch5", importance:"次常考", kind:"公式",
+questionType:["计算","填空"],
+formulas:[
+ {label:"总有功计算负荷", tex:"P_{ca3}=K_{\\Sigma}\\sum P_{ca2}"},
+ {label:"总无功计算负荷（考虑补偿）", tex:"Q_{ca3}=K_{\\Sigma}\\sum Q_{ca2}-Q_{c3}"},
+ {label:"总视在计算负荷", tex:"S_{ca3}=\\sqrt{P_{ca3}^{2}+Q_{ca3}^{2}}"}
+],
+symbols:[
+ {sym:"K_{\\Sigma}", name:"最大负荷同时系数", unit:"—", range:"查附录表6，0~1"},
+ {sym:"\\sum P_{ca2}", name:"各用电设备组有功计算负荷之和", unit:"kW", range:"—"},
+ {sym:"Q_{c3}", name:"低压母线无功补偿容量", unit:"kvar", range:"—"}
+],
+conditions:["各设备组最大计算负荷不会同时出现，故引入同时系数KΣ。","若低压母线上装有无功补偿电容器组，计算Qca3时要减去Qc3。"],
+intuition:["多组设备的最大负荷错开出现，直接相加会偏大，用KΣ修正。","逐级向上：设备→组→干线→低压母线→变压器高压侧→高压母线→总降压变，每一级都先加损耗再加和。"],
+pitfalls:["有补偿时Qca3=KΣΣQca2−Qc3，别忘减Qc3。","KΣ只用于“多组汇总”这一级，单组设备内部不用。"],
+mnemonic:"汇总乘KΣ，补偿要扣除。",
+exampleA:{
+ diff:"★★",
+ question:"某车间三组设备计算负荷分别为：机床组P=10kW、Q=17.3kvar；通风机P=4kW、Q=3kvar；电葫芦P=3.79kW、Q=6.56kvar。取同时系数KΣ=0.9，求车间总有功、总无功计算负荷。",
+ steps:[
+  {t:"(1) 总有功", r:"\\(P_{ca}=0.9\\times(10+4+3.79)=16.01\\ \\text{kW}\\)"},
+  {t:"(2) 总无功", r:"\\(Q_{ca}=0.9\\times(17.3+3+6.56)=24.17\\ \\text{kvar}\\)"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"某车间低压母线各组无功计算负荷之和ΣQca2=200kvar，同时系数KΣ=0.9，母线上装有30kvar电容器组，求母线总无功计算负荷。",
+ solution:[
+  {t:"计算", r:"\\(Q_{ca3}=K_{\\Sigma}\\sum Q_{ca2}-Q_{c3}=0.9\\times200-30=150\\ \\text{kvar}\\)。"}
+ ]
+}
+},
+{
+id:"n20", name:"架空输电线路的电阻", chapter:"ch6", importance:"次常考", kind:"公式",
+questionType:["计算","填空","选择"],
+formulas:[
+ {label:"单位长度电阻", tex:"r_0=\\dfrac{\\rho}{S}"},
+ {label:"温度修正", tex:"r_t=r_{20}\\,[1+\\alpha(t-20)]"},
+ {label:"修正电阻率", tex:"\\rho_{Cu}=18.8,\\quad \\rho_{Al}=31.5\\ \\Omega\\cdot\\text{mm}^2/\\text{km}"}
+],
+symbols:[
+ {sym:"\\rho", name:"计算用电阻率", unit:"Ω·mm²/km", range:"铜18.8、铝31.5"},
+ {sym:"S", name:"额定截面积", unit:"mm²", range:"钢芯铝线指铝线部分截面积"},
+ {sym:"r_{20}", name:"20℃时单位长度电阻", unit:"Ω/km", range:"—"},
+ {sym:"\\alpha", name:"电阻温度系数", unit:"1/℃", range:"铜0.00382、铝0.0036"}
+],
+conditions:["工程计算用电阻率已修正集肤效应、绞线扭绞、实际截面与额定截面差异等因素。","手册查得电阻均为20℃值，温度不同需修正。"],
+intuition:["电阻与电阻率成正比、与截面积成反比——越粗、材料导电性越好，电阻越小。","交流有集肤效应、多股线有扭绞，故实际电阻比直流略大，用修正后的ρ。"],
+pitfalls:["钢芯铝绞线的S只取铝线部分截面积。","铝ρ=31.5、铜ρ=18.8别混用。"],
+mnemonic:"r=ρ/S；铝31.5、铜18.8。",
+exampleA:{
+ diff:"★",
+ question:"某LGJ-185钢芯铝绞线（铝线部分截面积185mm²），求单位长度电阻。",
+ steps:[
+  {t:"计算", r:"\\(r_0=\\dfrac{\\rho}{S}=\\dfrac{31.5}{185}=0.17\\ \\Omega/\\text{km}\\)", why:"铝导线取ρ=31.5Ω·mm²/km。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"某铝导线20℃时电阻r20=0.17Ω/km，求40℃时的单位长度电阻（αAl=0.0036/℃）。",
+ solution:[
+  {t:"计算", r:"\\(r_t=r_{20}[1+\\alpha(t-20)]=0.17\\times[1+0.0036\\times(40-20)]=0.17\\times1.072=0.182\\ \\Omega/\\text{km}\\)。"}
+ ]
+}
+},
+{
+id:"n21", name:"架空输电线路的电抗", chapter:"ch6", importance:"常考", kind:"公式",
+questionType:["计算","填空","选择"],
+formulas:[
+ {label:"单导线每相单位长度电抗", tex:"x_1=0.1445\\lg\\dfrac{D_{jp}}{r}\\;(\\Omega/\\text{km},\\ f=50\\text{Hz},\\ \\mu=1)"},
+ {label:"三相导线几何均距", tex:"D_{jp}=\\sqrt[3]{D_{ab}D_{bc}D_{ca}}"},
+ {label:"水平排列", tex:"D_{jp}=1.26D"},
+ {label:"工程近似值", tex:"x_1\\approx0.4\\ \\Omega/\\text{km}"}
+],
+symbols:[
+ {sym:"D_{jp}", name:"三相导线间几何均距", unit:"m", range:"水平排列=1.26D"},
+ {sym:"r", name:"导线计算半径", unit:"m", range:"—"},
+ {sym:"D", name:"相邻相间距离", unit:"m", range:"—"}
+],
+conditions:["适用于三相导线排列对称或经完全换位。","对铝绞线等有色金属μ=1。","分裂导线用等值半径rD代替r，电抗减小。"],
+intuition:["电抗与几何均距、半径成对数关系，故导线布置方式与截面对电抗影响不大，通常≈0.4Ω/km。","导线越粗（r大）、相距越近（Djp小），lg(Djp/r)越小，电抗越小。","分裂导线等效增大了导线半径，所以能减小电抗。"],
+pitfalls:["用对数lg（以10为底），不是ln。","r、Djp都用米。","不要忘了Djp是三相几何均距，水平排列要乘1.26。"],
+mnemonic:"x1=0.1445lg(Djp/r)≈0.4；水平排列Djp=1.26D。",
+exampleA:{
+ diff:"★★",
+ question:"某110kV线路采用LGJ-185导线（计算直径19.02mm），水平排列，线间距离4m，求单位长度电抗。",
+ steps:[
+  {t:"(1) 几何均距", r:"水平排列 \\(D_{jp}=1.26\\times4=5.04\\ \\text{m}\\)", why:"三相水平排列Djp=1.26D。"},
+  {t:"(2) 导线半径", r:"\\(r=19.02/2=9.51\\ \\text{mm}=0.00951\\ \\text{m}\\)"},
+  {t:"(3) 电抗", r:"\\(x_1=0.1445\\lg\\dfrac{5.04}{0.00951}=0.1445\\times2.724\\approx0.39\\ \\Omega/\\text{km}\\)", why:"代入电抗公式。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"超高压线路为什么采用分裂导线？分裂导线对电抗有何影响？",
+ solution:[
+  {t:"作用", r:"分裂导线等效增大导线半径，减小线路电抗，同时降低导线表面电场强度以减小电晕损耗、抑制电晕干扰。"},
+  {t:"数值", r:"单导线电抗约0.4Ω/km；分裂2、3、4根时分别降至约0.33、0.30、0.28Ω/km。"}
+ ]
+}
+},
+{
+id:"n22", name:"架空输电线路的电纳与电导", chapter:"ch6", importance:"次常考", kind:"公式",
+questionType:["计算","填空","选择"],
+formulas:[
+ {label:"单位长度电纳", tex:"b_1=\\dfrac{7.58\\times10^{-6}}{\\lg(D_{jp}/r)}\\;(\\text{S/km})"},
+ {label:"电晕临界电压【待核】", tex:"U_{cr}=49.3\\,m_1m_2\\,\\delta\\,r\\,\\lg\\dfrac{D_{jp}}{r}\\;(\\text{kV})"},
+ {label:"电导", tex:"g_1=\\dfrac{\\Delta P_g}{U^{2}}\\;(\\text{S/km})"}
+],
+symbols:[
+ {sym:"b_1", name:"单位长度电纳", unit:"S/km", range:"约2.8×10⁻⁶S/km"},
+ {sym:"m_1", name:"导线表面状况系数", unit:"—", range:"多股绞线0.83~0.87"},
+ {sym:"m_2", name:"气象状况系数", unit:"—", range:"晴1、雨雪雾0.8~1"},
+ {sym:"\\delta", name:"空气相对密度", unit:"—", range:"t=25℃、b=76cm时δ=1"},
+ {sym:"\\Delta P_g", name:"单位长度三相线路电晕损耗总功率", unit:"kW/km", range:"—"}
+],
+conditions:["电纳由导线间、导线与大地间的电容决定，对导线半径与几何均距变化不敏感。","电导主要反映电晕损耗；运行电压低于临界电压时g1≈0。","分裂导线r→rD，电纳增大。"],
+intuition:["导线与大地、导线之间像电容器，有电容就有电纳，表现为线路的“充电电流”。","电晕是导线表面场强超过空气击穿强度时的局部放电，会消耗有功（电导），应尽量避免。"],
+pitfalls:["电纳公式分母用lg(Djp/r)（以10为底）。","电导只在发生电晕时才有意义，正常线路通常取g=0。","【待核】电晕临界电压系数49.3的具体取值以教材为准。"],
+mnemonic:"b≈2.8μS/km；电晕→有电导，否则g=0。",
+exampleA:{
+ diff:"★★",
+ question:"某线路LGJ-185导线水平排列、线间距离4m（Djp=5.04m，r=0.00951m），求单位长度电纳。",
+ steps:[
+  {t:"计算", r:"\\(b_1=\\dfrac{7.58\\times10^{-6}}{\\lg(5.04/0.00951)}=\\dfrac{7.58\\times10^{-6}}{2.724}=2.78\\times10^{-6}\\ \\text{S/km}\\)", why:"电纳公式。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"输电线路的电导反映什么损耗？什么情况下可以认为电导为零？",
+ solution:[
+  {t:"含义", r:"电导反映泄漏电流与空气游离（电晕）引起的有功损耗，正常绝缘良好时泄漏可忽略，主要看电晕损耗。"},
+  {t:"取零条件", r:"运行电压低于电晕临界电压Ucr时，无电晕，g≈0。"}
+ ]
+}
+},
+{
+id:"n23", name:"双绕组变压器的等值参数", chapter:"ch6", importance:"常考", kind:"公式",
+questionType:["计算","填空"],
+formulas:[
+ {label:"电阻", tex:"R_T=\\dfrac{\\Delta P_k\\,U_N^{2}}{1000\\,S_N^{2}}\\;(\\Omega)"},
+ {label:"电抗", tex:"X_T=\\dfrac{U_k\\%\\,U_N^{2}}{100\\,S_N}\\;(\\Omega)"},
+ {label:"电导", tex:"G_T=\\dfrac{\\Delta P_0}{1000\\,U_N^{2}}\\;(\\text{S})"},
+ {label:"电纳", tex:"B_T=\\dfrac{I_0\\%\\,S_N}{100\\,U_N^{2}}\\;(\\text{S})"},
+ {label:"变比", tex:"K_T=\\dfrac{U_{1N}}{U_{2N}}"}
+],
+symbols:[
+ {sym:"\\Delta P_k", name:"短路损耗", unit:"kW", range:"铭牌"},
+ {sym:"U_k\\%", name:"短路电压百分值", unit:"%", range:"铭牌"},
+ {sym:"\\Delta P_0", name:"空载损耗", unit:"kW", range:"铭牌"},
+ {sym:"I_0\\%", name:"空载电流百分值", unit:"%", range:"铭牌"},
+ {sym:"S_N", name:"额定容量", unit:"MVA", range:"—"},
+ {sym:"U_N", name:"与IN对应侧的额定电压", unit:"kV", range:"—"}
+],
+conditions:["ΔPk、Uk%来自短路试验（高压侧加电压、低压侧短路）；ΔP0、I0%来自空载试验（低压侧加电压、高压侧开路）。","各公式中SN用MVA、UN用kV、ΔP用kW。","电阻、电抗需归算到同一电压侧。"],
+intuition:["短路试验测得铜损ΔPk，可反推绕组电阻RT；短路电压Uk%可反推漏抗XT。","空载试验测得铁损ΔP0与励磁电流I0%，可反推激磁电导GT与电纳BT。","RT≈铜耗，GT≈铁耗；XT、BT≈漏磁与激磁。"],
+pitfalls:["RT公式分母有1000（kW与MVA的换算），XT公式没有——最容易错。","UN取“与IN对应侧”的电压，归算到哪一侧就用哪一侧的UN。","ΔPk是三相总短路损耗，不是单相。"],
+mnemonic:"R用ΔPk带1000、X用Uk%不带1000；G看ΔP0、B看I0%。",
+exampleA:{
+ diff:"★★",
+ question:"某降压变电所有一台SFL1-20000/110型双绕组变压器，变比110/11，ΔP0=22kW，I0%=0.8，ΔPk=135kW，Uk%=10.5，试求归算至高压侧的参数。",
+ steps:[
+  {t:"(1) 电阻", r:"\\(R_T=\\dfrac{135\\times110^{2}}{1000\\times20^{2}}=4.08\\ \\Omega\\)", why:"SN=20MVA。"},
+  {t:"(2) 电抗", r:"\\(X_T=\\dfrac{10.5\\times110^{2}}{100\\times20}=63.5\\ \\Omega\\)"},
+  {t:"(3) 电导", r:"\\(G_T=\\dfrac{22}{1000\\times110^{2}}=1.82\\times10^{-6}\\ \\text{S}\\)"},
+  {t:"(4) 电纳", r:"\\(B_T=\\dfrac{0.8\\times20}{100\\times110^{2}}=1.32\\times10^{-5}\\ \\text{S}\\)"},
+  {t:"(5) 变比", r:"\\(K_T=110/11=10\\)"}
+ ]
+},
+exampleB:{
+ diff:"★★",
+ question:"为什么变压器电阻RT用短路损耗ΔPk计算，而电导GT用空载损耗ΔP0计算？",
+ solution:[
+  {t:"RT", r:"短路试验外加电压很小，主磁通弱、铁耗小，短路损耗≈通过额定电流时绕组电阻的总铜耗，故用ΔPk求RT。"},
+  {t:"GT", r:"空载电流很小，绕组铜耗小，空载损耗≈激磁（铁芯）损耗，故用ΔP0求GT。"}
+ ]
+}
+},
+{
+id:"n24", name:"电压降落、电压损耗与电压偏移", chapter:"ch6", importance:"常考", kind:"公式",
+questionType:["计算","填空","选择"],
+formulas:[
+ {label:"电压降落纵分量", tex:"\\Delta U=\\dfrac{PR+QX}{U_2}"},
+ {label:"电压降落横分量", tex:"\\delta U=\\dfrac{PX-QR}{U_2}"},
+ {label:"电压损耗", tex:"\\Delta U_{loss}=U_1-U_2\\approx\\Delta U"},
+ {label:"电压偏移", tex:"\\Delta U\\%=\\dfrac{U-U_N}{U_N}\\times100\\%"}
+],
+symbols:[
+ {sym:"P,Q", name:"末端有功、无功功率", unit:"MW,Mvar", range:"—"},
+ {sym:"R,X", name:"线路（元件）电阻、电抗", unit:"Ω", range:"—"},
+ {sym:"U_2", name:"末端电压（参考相量）", unit:"kV", range:"—"},
+ {sym:"\\Delta U,\\delta U", name:"电压降落纵、横分量", unit:"kV", range:"—"}
+],
+conditions:["取末端电压U2为参考相量。","计算功率损耗时须取同一点的功率和电压。","变压器两侧电压相角差很小，常略去横分量。"],
+intuition:["电压降落是“相量差”（有纵、横两个分量）；电压损耗是“数值差”（首末端电压大小之差）。","纵分量ΔU主要受无功Q影响（QX项），所以调压多靠无功补偿。","横分量δU主要反映电压相位变化。"],
+pitfalls:["ΔU(纵分量)与“电压损耗”概念不同，但数值上电压损耗≈纵分量。","公式分母用U2（末端电压），若已知U1则用U1作分母，注意别用UN。","电压偏移是(U−UN)/UN，电压损耗是U1−U2。"],
+mnemonic:"纵分量=PR+QX，横分量=PX−QR；损耗看纵分量，偏移看额定电压。",
+exampleA:{
+ diff:"★★",
+ question:"某线路末端功率S2=20+j15MVA，末端电压U2=110kV，线路R=5Ω、X=10Ω，求电压降落的纵、横分量。",
+ steps:[
+  {t:"(1) 纵分量", r:"\\(\\Delta U=\\dfrac{PR+QX}{U_2}=\\dfrac{20\\times5+15\\times10}{110}=\\dfrac{250}{110}=2.27\\ \\text{kV}\\)"},
+  {t:"(2) 横分量", r:"\\(\\delta U=\\dfrac{PX-QR}{U_2}=\\dfrac{20\\times10-15\\times5}{110}=\\dfrac{125}{110}=1.14\\ \\text{kV}\\)"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"某节点实际运行电压U=112kV，电网额定电压UN=110kV，求该点的电压偏移。",
+ solution:[
+  {t:"计算", r:"\\(\\Delta U\\%=\\dfrac{112-110}{110}\\times100\\%=1.82\\%\\)。"}
+ ]
+}
+},
+{
+id:"n25", name:"电力线路的功率损耗", chapter:"ch6", importance:"常考", kind:"公式",
+questionType:["计算","填空"],
+formulas:[
+ {label:"阻抗支路功率损耗", tex:"\\Delta S=\\Delta P+j\\Delta Q=\\dfrac{P^{2}+Q^{2}}{U^{2}}\\,(R+jX)"},
+ {label:"有功损耗", tex:"\\Delta P=\\dfrac{P^{2}+Q^{2}}{U^{2}}R"},
+ {label:"无功损耗", tex:"\\Delta Q=\\dfrac{P^{2}+Q^{2}}{U^{2}}X"},
+ {label:"线路充电功率（每端）", tex:"\\Delta Q_y=-\\dfrac{b_1 l\\,U_N^{2}}{2}"}
+],
+symbols:[
+ {sym:"P,Q", name:"流过该支路的有功、无功功率", unit:"MW,Mvar", range:"—"},
+ {sym:"U", name:"该点电压", unit:"kV", range:"—"},
+ {sym:"R,X", name:"支路电阻、电抗", unit:"Ω", range:"—"},
+ {sym:"b_1,l", name:"单位电纳、线路长度", unit:"S/km,km", range:"—"}
+],
+conditions:["P、Q、U必须取同一点的值。","功率、电压分别为三相功率与线电压。","线路充电功率为容性（负号），在运算负荷中与感性无功相减。"],
+intuition:["损耗正比于电流平方，而I²=(P²+Q²)/U²，所以功率越大、电压越低，损耗越大。","提高电压等级能显著降低损耗（I减小）。","电容充电功率相当于线路发出感性无功，符号为负。"],
+pitfalls:["用同一点P、Q、U计算，别把首端P配末端U。","充电功率带负号，是容性无功。"],
+mnemonic:"ΔS=(P²+Q²)(R+jX)/U²；充电功率为负。",
+exampleA:{
+ diff:"★★",
+ question:"某线路末端功率S=30+j20MVA，该点电压U=110kV，线路R=10Ω、X=20Ω，求有功、无功功率损耗。",
+ steps:[
+  {t:"有功损耗", r:"\\(\\Delta P=\\dfrac{30^{2}+20^{2}}{110^{2}}\\times10=\\dfrac{1300}{12100}\\times10=1.07\\ \\text{MW}\\)"},
+  {t:"无功损耗", r:"\\(\\Delta Q=\\dfrac{1300}{12100}\\times20=2.15\\ \\text{Mvar}\\)"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"为什么提高输电电压等级能减小线路功率损耗？",
+ solution:[
+  {t:"原因", r:"损耗ΔP=(P²+Q²)R/U²与电压平方成反比。电压升高，同样输送功率下电流减小，损耗按U²成比例下降。"}
+ ]
+}
+},
+{
+id:"n26", name:"开式电力网的潮流计算", chapter:"ch6", importance:"常考", kind:"公式/方法",
+questionType:["计算"],
+formulas:[
+ {label:"电压降落纵分量", tex:"\\Delta U=\\dfrac{PR+QX}{U}"},
+ {label:"功率损耗", tex:"\\Delta S=\\dfrac{P^{2}+Q^{2}}{U^{2}}(R+jX)"}
+],
+symbols:[],
+conditions:["开式网：负荷只能从一个方向取得电能。","两步法：①从离电源最远的节点逆功率方向算各段功率损耗与分布（用额定电压）；②从电源点顺功率方向算各节点电压。"],
+intuition:["潮流计算就是反复交替做“算功率”和“算电压”两件事。","先假设电压用UN，从末端往回加损耗得到各段功率；再从头用真实电压顺推各节点电压。"],
+pitfalls:["算功率损耗用UN近似，算电压用真实首端电压，别混。","先功率后电压，顺序不能反。"],
+mnemonic:"逆着功率算损耗，顺着功率算电压。",
+exampleA:{
+ diff:"★★★",
+ question:"某开式网：首端A电压118kV，线路1（R=4Ω、X=8Ω）、线路2（R=6Ω、X=10Ω）串联，末端负荷SLD=10+j6MVA（线路额定电压110kV）。求末端电压。",
+ steps:[
+  {t:"(1) 假设末端电压为UN", r:"用110kV近似计算线路2、线路1的功率损耗并向前累加。", why:"两步法第一步。"},
+  {t:"(2) 线路2损耗", r:"\\(\\Delta S_2=\\dfrac{10^{2}+6^{2}}{110^{2}}(6+j10)=\\dfrac{136}{12100}(6+j10)=0.067+j0.112\\ \\text{MVA}\\)"},
+  {t:"(3) 线路2首端功率", r:"\\(S_2'=10+j6+0.067+j0.112=10.067+j6.112\\ \\text{MVA}\\)"},
+  {t:"(4) 线路1损耗", r:"\\(\\Delta S_1=\\dfrac{10.067^{2}+6.112^{2}}{110^{2}}(4+j8)\\approx\\dfrac{138.7}{12100}(4+j8)=0.046+j0.092\\ \\text{MVA}\\)"},
+  {t:"(5) 线路1首端功率", r:"\\(S_1=10.067+j6.112+0.046+j0.092=10.113+j6.204\\ \\text{MVA}\\)"},
+  {t:"(6) 顺算电压", r:"\\(\\Delta U_1=\\dfrac{10.113\\times4+6.204\\times8}{118}=\\dfrac{90.1}{118}=0.764\\ \\text{kV}\\)，\\(U_b=118-0.764=117.24\\ \\text{kV}\\)"},
+  {t:"(7) 线路2电压降落", r:"\\(\\Delta U_2=\\dfrac{10.067\\times6+6.112\\times10}{117.24}=\\dfrac{121.5}{117.24}=1.036\\ \\text{kV}\\)，\\(U_2=117.24-1.036=116.2\\ \\text{kV}\\)", why:"两步法第二步，顺功率方向求电压。"}
+ ]
+},
+exampleB:{
+ diff:"★★",
+ question:"潮流计算中为什么要分“先算功率、后算电压”两步？",
+ solution:[
+  {t:"原因", r:"计算功率损耗需要该点的电压，而各点电压又是待求量。工程上先假定用额定电压UN算功率（误差很小），得到功率分布后再用真实首端电压顺算各节点电压。需要更高精度时可迭代。"}
+ ]
+}
+},
+{
+id:"n27", name:"三绕组变压器的等值参数", chapter:"ch6", importance:"次常考", kind:"公式",
+questionType:["计算","填空"],
+formulas:[
+ {label:"各绕组短路损耗", tex:"\\Delta P_{k1}=\\tfrac12(\\Delta P_{k(1-2)}+\\Delta P_{k(1-3)}-\\Delta P_{k(2-3)})"},
+ {label:"各绕组短路电压", tex:"U_{k1}\\%=\\tfrac12(U_{k(1-2)}\\%+U_{k(1-3)}\\%-U_{k(2-3)}\\%)"},
+ {label:"各绕组电阻/电抗（同双绕组）", tex:"R_i=\\dfrac{\\Delta P_{ki}U_N^{2}}{1000S_N^{2}},\\quad X_i=\\dfrac{U_{ki}\\% U_N^{2}}{100S_N}"},
+ {label:"容量比100/100/50时短路损耗折算", tex:"\\Delta P_{k(1-3)}=\\Delta P'_{k(1-3)}\\left(\\dfrac{S_N}{S_{3N}}\\right)^{2}"}
+],
+symbols:[
+ {sym:"\\Delta P_{k(i-j)}", name:"i、j两绕组间短路损耗", unit:"kW", range:"—"},
+ {sym:"U_{k(i-j)}\\%", name:"i、j两绕组间短路电压百分值", unit:"%", range:"—"},
+ {sym:"S_{3N}", name:"容量较小绕组的额定容量", unit:"MVA", range:"—"}
+],
+conditions:["短路损耗若按较小容量绕组额定电流测得，须按(S_N/S_3N)²折算到额定容量。","短路电压百分值一般已折算到额定容量，不需再折（电抗计算无容量比问题）。","激磁导纳（GT、BT）计算方法与双绕组相同。"],
+intuition:["三绕组变压器先“解耦”求出每个绕组的短路损耗与短路电压，再套双绕组公式算R、X。","三个绕组容量可能不等，短路试验受小容量绕组限制，故短路损耗要折算。"],
+pitfalls:["短路损耗按容量比的平方折算，短路电压按容量比（一次方）折算，两者不同。","第三绕组容量小，公式里S_3N是较小容量绕组的额定容量。"],
+mnemonic:"损耗平方折、电压一次折；先解耦再套双绕组。",
+exampleA:{
+ diff:"★★",
+ question:"某三绕组变压器短路损耗ΔPk(1-2)=120kW、ΔPk(1-3)=90kW、ΔPk(2-3)=80kW，求各绕组的短路损耗。",
+ steps:[
+  {t:"绕组1", r:"\\(\\Delta P_{k1}=\\tfrac12(120+90-80)=65\\ \\text{kW}\\)"},
+  {t:"绕组2", r:"\\(\\Delta P_{k2}=\\tfrac12(120+80-90)=55\\ \\text{kW}\\)"},
+  {t:"绕组3", r:"\\(\\Delta P_{k3}=\\tfrac12(90+80-120)=25\\ \\text{kW}\\)"}
+ ]
+},
+exampleB:{
+ diff:"★★",
+ question:"某三绕组变压器容量比100/100/50，铭牌给出ΔP'k(1-3)=60kW（按第三绕组额定电流测得），求折算到额定容量下的ΔPk(1-3)。",
+ solution:[
+  {t:"折算", r:"\\(\\Delta P_{k(1-3)}=60\\times\\left(\\dfrac{S_N}{S_{3N}}\\right)^{2}=60\\times\\left(\\dfrac{100}{50}\\right)^{2}=60\\times4=240\\ \\text{kW}\\)。", why:"短路损耗按容量比平方折算。"}
+ ]
+}
+},
+{
+id:"n28", name:"标幺制与电抗标幺值", chapter:"ch7", importance:"常考", kind:"公式",
+questionType:["计算","填空","选择"],
+formulas:[
+ {label:"标幺值定义", tex:"X_*=\\dfrac{X}{X_d}=\\dfrac{X\\,S_d}{U_d^{2}}"},
+ {label:"发电机", tex:"X_{G*}=X_{G(N)*}\\dfrac{S_d}{S_N}"},
+ {label:"变压器", tex:"X_{T*}=\\dfrac{U_k\\%}{100}\\dfrac{S_d}{S_N}"},
+ {label:"输电线路", tex:"X_{L*}=x_0\\,l\\,\\dfrac{S_d}{U_d^{2}}"},
+ {label:"电抗器（用实际UN、IN）", tex:"X_{R*}=\\dfrac{X_R\\%}{100}\\dfrac{U_N}{\\sqrt{3}I_N}\\dfrac{S_d}{U_d^{2}}"}
+],
+symbols:[
+ {sym:"S_d", name:"基准功率", unit:"MVA", range:"常取100MVA"},
+ {sym:"U_d", name:"基准电压", unit:"kV", range:"近似法取平均额定电压Uav"},
+ {sym:"U_{av}", name:"平均额定电压", unit:"kV", range:"UN 10/35/110/220/500→Uav 10.5/37/115/230/525"}
+],
+conditions:["近似计算法：各段基准电压直接取该段平均额定电压，变压器变比用两侧Uav之比，无需逐级折算。","准确计算法用变压器实际变比逐级确定各段基准电压。","电抗器例外：计算时用其实际UN、IN。"],
+intuition:["标幺值就是“除以一个基准尺子”，把不同电压级的参数统一到同一坐标系里，省去归算麻烦。","选Sd、Ud后，电流、阻抗基准值自动确定（Id=Sd/(√3Ud)，Xd=Ud²/Sd）。","各段Ud取Uav后，变压器变比就“约掉了”，计算大大简化。"],
+pitfalls:["线路/变压器/发电机用Uav，电抗器用实际UN、IN——电抗器是例外。","Ud取Uav≈1.05UN，不是UN本身。","标幺值无单位。"],
+mnemonic:"Sd取100，Ud取Uav；X*=X·Sd/Ud²。",
+exampleA:{
+ diff:"★★",
+ question:"某20MVA变压器Uk%=10.5，取Sd=100MVA，求其电抗标幺值。",
+ steps:[
+  {t:"计算", r:"\\(X_{T*}=\\dfrac{U_k\\%}{100}\\dfrac{S_d}{S_N}=\\dfrac{10.5}{100}\\times\\dfrac{100}{20}=0.525\\)", why:"变压器电抗标幺值公式。"}
+ ]
+},
+exampleB:{
+ diff:"★★",
+ question:"某110kV线路长50km，x0=0.4Ω/km，取Sd=100MVA、Ud=Uav=115kV，求其电抗标幺值。",
+ solution:[
+  {t:"计算", r:"\\(X_{L*}=0.4\\times50\\times\\dfrac{100}{115^{2}}=\\dfrac{2000}{13225}=0.151\\)。"}
+ ]
+}
+},
+{
+id:"n29", name:"无限大功率电源供电的三相短路", chapter:"ch7", importance:"常考", kind:"公式",
+questionType:["计算"],
+formulas:[
+ {label:"短路电流周期分量标幺值", tex:"I_{p*}=\\dfrac{E_*}{X_{\\Sigma*}}=\\dfrac{1}{X_{\\Sigma*}}"},
+ {label:"短路电流周期分量有名值", tex:"I_p=I_{p*}\\,I_d=\\dfrac{S_d}{\\sqrt{3}\\,U_d\\,X_{\\Sigma*}}"},
+ {label:"短路功率", tex:"S_k=\\sqrt{3}\\,U_{av}\\,I_p"}
+],
+symbols:[
+ {sym:"X_{\\Sigma*}", name:"电源至短路点总电抗标幺值", unit:"—", range:"—"},
+ {sym:"E_*", name:"无限大电源电势标幺值", unit:"—", range:"取1（U=Uav）"},
+ {sym:"I_d", name:"基准电流", unit:"kA", range:"Sd/(√3Ud)"},
+ {sym:"S_k", name:"短路功率（短路容量）", unit:"MVA", range:"—"}
+],
+conditions:["无限大功率电源：容量无限大、内阻抗为零、端电压恒定；电源内阻抗不超过短路回路总阻抗5%~10%时可近似。","取Ud=Uav，则无限大电源端电压标幺值为1。"],
+intuition:["无限大电源“打不死”——短路后端电压不降，短路电流只由外电路总电抗决定。","所以Ip*就是1/XΣ*，越靠近电源（XΣ*越小），短路电流越大。"],
+pitfalls:["有名值换算要乘基准电流Id，别直接用标幺值当kA。","短路功率Sk=√3·Uav·Ip，是定义量不是测量量。"],
+mnemonic:"无限大电源：Ip*=1/XΣ*。",
+exampleA:{
+ diff:"★★",
+ question:"某变压器由无限大电源供电，线路与变压器电抗标幺值XL*=0.151、XT*=0.525，取Sd=100MVA、Ud=Uav=37kV，求k点三相短路电流周期分量有名值。",
+ steps:[
+  {t:"(1) 总电抗", r:"\\(X_{\\Sigma*}=X_{L*}+X_{T*}=0.151+0.525=0.676\\)"},
+  {t:"(2) 标幺值", r:"\\(I_{p*}=1/X_{\\Sigma*}=1/0.676=1.479\\)"},
+  {t:"(3) 有名值", r:"\\(I_p=\\dfrac{S_d}{\\sqrt{3}U_d X_{\\Sigma*}}=\\dfrac{100}{\\sqrt{3}\\times37\\times0.676}=2.31\\ \\text{kA}\\)", why:"乘基准电流折算为有名值。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"为什么短路计算中，当电源内阻抗不超过短路回路总阻抗的5%~10%时，可把电源近似为无限大功率电源？",
+ solution:[
+  {t:"原因", r:"此时电源内阻抗对短路电流的影响很小，端电压基本维持恒定，用无限大电源模型计算误差在工程允许范围内。"}
+ ]
+}
+},
+{
+id:"n30", name:"短路冲击电流与最大有效值电流", chapter:"ch7", importance:"常考", kind:"公式",
+questionType:["计算","选择","填空"],
+formulas:[
+ {label:"冲击电流", tex:"i_{sh}=K_{sh}\\sqrt{2}\\,I_p"},
+ {label:"冲击系数", tex:"1\\le K_{sh}\\le2"},
+ {label:"最大有效值电流", tex:"I_{sh}=I_p\\sqrt{1+2(K_{sh}-1)^{2}}"}
+],
+symbols:[
+ {sym:"i_{sh}", name:"短路冲击电流（最大瞬时值）", unit:"kA", range:"—"},
+ {sym:"I_p", name:"短路电流周期分量有效值", unit:"kA", range:"—"},
+ {sym:"K_{sh}", name:"冲击系数", unit:"—", range:"1.8/1.85/1.9"},
+ {sym:"I_{sh}", name:"短路全电流最大有效值", unit:"kA", range:"—"}
+],
+conditions:["冲击电流出现在短路后约0.01s（半个周期）。","Ksh取值：发电机电压母线1.9；发电厂高压侧母线或发电机出线电抗器后1.85；其他地点1.8。","用途：ish校验电动力稳定，Ish校验断流能力。"],
+intuition:["短路瞬间非周期分量最大时，与周期分量同相叠加，在0.01s附近出现最大瞬时值ish。","Ksh反映非周期分量衰减快慢，衰减越慢Ksh越接近2。"],
+pitfalls:["Ksh按短路点位置取值（1.8/1.85/1.9），不是统一值。","ish=Ksh·√2·Ip（峰值），不是Ksh·Ip。"],
+mnemonic:"ish=Ksh×1.414×Ip；母线近处Ksh取大。",
+exampleA:{
+ diff:"★★",
+ question:"某三相短路电流周期分量Ip=2.31kA，短路点位于发电厂高压侧母线，取Ksh=1.85，求冲击电流与最大有效值电流。",
+ steps:[
+  {t:"冲击电流", r:"\\(i_{sh}=1.85\\times\\sqrt{2}\\times2.31=6.04\\ \\text{kA}\\)"},
+  {t:"最大有效值", r:"\\(I_{sh}=2.31\\times\\sqrt{1+2(1.85-1)^{2}}=2.31\\times\\sqrt{2.445}=3.61\\ \\text{kA}\\)"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"当Ksh=1.8和Ksh=1.9时，最大有效值电流Ish与周期分量Ip的比值约为多少？",
+ solution:[
+  {t:"计算", r:"Ksh=1.8时 \\(I_{sh}=I_p\\sqrt{1+2\\times0.8^{2}}=1.51I_p\\)；Ksh=1.9时 \\(I_{sh}=I_p\\sqrt{1+2\\times0.9^{2}}=1.62I_p\\)。"}
+ ]
+}
+},
+{
+id:"n31", name:"网络化简与转移电抗", chapter:"ch7", importance:"次常考", kind:"公式/方法",
+questionType:["计算"],
+formulas:[
+ {label:"Y→Δ变换（三支路）", tex:"X_{12}=\\dfrac{X_1X_2+X_2X_3+X_3X_1}{X_3}"},
+ {label:"Δ→Y变换", tex:"X_1=\\dfrac{X_{12}X_{31}}{X_{12}+X_{23}+X_{31}}"}
+],
+symbols:[
+ {sym:"X_{ik}", name:"电源i与短路点k之间的转移电抗", unit:"—(标幺)", range:"—"}
+],
+conditions:["转移电抗：只在第i个电源加电势、其他电势为零时，Ei与流出k点电流Ik之比。","方法：网络化简法、单位电流法、分裂电势源/分裂短路点、利用对称性。","利用转移电抗可求各电源对短路点的电流：Ii=Ei/Xik。"],
+intuition:["多个电源同时向短路点供流，要分别算每个电源贡献的电流，就要先求每个电源到短路点的“等效电抗”（转移电抗）。","Y-Δ变换是把星形/三角形网络互相等价变换，变换后其他部分的电压电流不变。"],
+pitfalls:["Y→Δ公式分母是“对面的支路”，别放错。","单位电流法要先令某支路电流为1，逆推电势，再除得转移电抗。"],
+mnemonic:"Y-Δ：对角乘积和 ÷ 对面支路。",
+exampleA:{
+ diff:"★★",
+ question:"已知星形三支路X1=1、X2=2、X3=4（标幺），求Y→Δ变换后X12、X23、X31。",
+ steps:[
+  {t:"分子", r:"\\(X_1X_2+X_2X_3+X_3X_1=1\\times2+2\\times4+4\\times1=14\\)"},
+  {t:"X12", r:"\\(X_{12}=14/X_3=14/4=3.5\\)"},
+  {t:"X23", r:"\\(X_{23}=14/X_1=14/1=14\\)"},
+  {t:"X31", r:"\\(X_{31}=14/X_2=14/2=7\\)"}
+ ]
+},
+exampleB:{
+ diff:"★★",
+ question:"简述用单位电流法求转移电抗的基本思想。",
+ solution:[
+  {t:"思想", r:"令电源电势均为0，在短路点k加电势Ek，并令某支路通过单位电流（I=1），由此逆推各节点电压与短路点电势Ek，则某电源到短路点的转移电抗Xik=Ek/Ik（或由比值求得）。"},
+  {t:"特点", r:"无需复杂的网络化简，特别适合多电源复杂网络。"}
+ ]
+}
+},
+{
+id:"n32", name:"有限容量系统与计算曲线法", chapter:"ch7", importance:"次常考", kind:"公式/方法",
+questionType:["计算","选择"],
+formulas:[
+ {label:"计算电抗", tex:"X_c=X''_d+X_k=X_{ik}\\dfrac{S_{Ni}}{S_d}"},
+ {label:"远距离（Xc>3.45）", tex:"I_t=\\dfrac{1}{X_c}\\;(\\text{周期分量不衰减})"}
+],
+symbols:[
+ {sym:"X_c", name:"计算电抗", unit:"—", range:"以发电机额定容量为基准"},
+ {sym:"X_{ik}", name:"转移电抗（统一基准）", unit:"—", range:"—"},
+ {sym:"S_{Ni},S_d", name:"发电机额定容量、基准功率", unit:"MVA", range:"—"}
+],
+conditions:["计算曲线分汽轮发电机与水轮发电机两类，已计及负荷影响，使用时可舍去负荷支路。","将转移电抗按发电机额定容量归算为计算电抗，再查曲线得t时刻周期分量标幺值。","无限大功率系统不查曲线，单独按1/X∞k计算。"],
+intuition:["有限容量发电机短路后端电压会下降、短路电流随时间衰减，故需用计算曲线查不同时刻的电流。","计算电抗越大说明发电机离短路点越远，电流越不衰减；超过3.45就当作无穷远处理。"],
+pitfalls:["计算电抗必须以“发电机额定容量”为基准归算，不是统一基准Sd。","汽轮发电机与水轮发电机查不同曲线。"],
+mnemonic:"Xc=转移电抗×SN/Sd；Xc>3.45则It=1/Xc。",
+exampleA:{
+ diff:"★★",
+ question:"某发电机转移电抗Xik=0.3（Sd=100MVA基准），发电机额定容量SN=50MVA，求计算电抗。",
+ steps:[
+  {t:"计算", r:"\\(X_c=X_{ik}\\dfrac{S_N}{S_d}=0.3\\times\\dfrac{50}{100}=0.15\\)", why:"归算到发电机额定容量。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"计算电抗Xc=4.0时，如何确定短路电流周期分量？",
+ solution:[
+  {t:"结论", r:"Xc>3.45，发电机离短路点电气距离很远，周期分量不随时间变化，\\(I_t=1/X_c=1/4=0.25\\)（标幺）。"}
+ ]
+}
+},
+{
+id:"n33", name:"对称分量法", chapter:"ch7", importance:"常考", kind:"公式",
+questionType:["计算","选择","填空"],
+formulas:[
+ {label:"算子a", tex:"a=e^{j120^{\\circ}},\\quad a^{2}=e^{-j120^{\\circ}},\\quad a^{3}=1,\\quad 1+a+a^{2}=0"},
+ {label:"正序分量", tex:"I_{a1}=\\tfrac13(I_a+aI_b+a^{2}I_c)"},
+ {label:"负序分量", tex:"I_{a2}=\\tfrac13(I_a+a^{2}I_b+aI_c)"},
+ {label:"零序分量", tex:"I_{a0}=\\tfrac13(I_a+I_b+I_c)"}
+],
+symbols:[
+ {sym:"I_{a1},I_{a2},I_{a0}", name:"a相正序、负序、零序电流", unit:"A", range:"—"},
+ {sym:"a", name:"120°旋转算子", unit:"—", range:"a=e^{j120°}"}
+],
+conditions:["适用于线性系统（叠加原理）。","只有当三相电流之和不等于零时才有零序分量。","正序相序与正常运行相同，负序相反，零序三相同相位。"],
+intuition:["任何一组不对称的三相量，都可拆成三组各自对称的分量之和，这就是对称分量法。","正序是正常的“顺时针”三相对称分量，负序是“逆时针”的，零序是三相同方向的。","零序电流只能通过大地或接地回路流通，所以与中性点接地方式密切相关。"],
+pitfalls:["a=e^{j120°}（不是60°、90°）。","1+a+a²=0是常用恒等式。","零序只在三相电流和不等于0时才存在。"],
+mnemonic:"a转120°；正序/负序/零序就是“正转/反转/同相”。",
+exampleA:{
+ diff:"★★",
+ question:"已知三相电流Ia=10∠0°、Ib=10∠-120°、Ic=10∠120°（A），求其正序、负序、零序分量。",
+ steps:[
+  {t:"正序", r:"\\(I_{a1}=\\tfrac13(10+10\\angle0^{\\circ}+10\\angle0^{\\circ})=10\\ \\text{A}\\)（aIb与a²Ic均回到0°）"},
+  {t:"负序", r:"\\(I_{a2}=\\tfrac13(10+10\\angle120^{\\circ}+10\\angle240^{\\circ})=0\\)（三对称相量和为零）"},
+  {t:"零序", r:"\\(I_{a0}=\\tfrac13(10+10\\angle-120^{\\circ}+10\\angle120^{\\circ})=0\\)", why:"这组电流本身是三相对称正序，故只有正序分量。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"为什么只有三相电流之和不为零时，才存在零序分量？",
+ solution:[
+  {t:"原因", r:"零序分量三相同相位，其叠加表现为三相电流的“共模”成分，即零序电流=三相电流之和/3。三相之和为零说明无共模成分，故无零序分量。"}
+ ]
+}
+},
+{
+id:"n34", name:"正序等效定则", chapter:"ch7", importance:"常考", kind:"公式",
+questionType:["计算","选择","填空"],
+formulas:[
+ {label:"正序电流通式", tex:"I_{a1}^{(n)}=\\dfrac{E_{a\\Sigma}}{X_{1\\Sigma}+X_{\\Delta}^{(n)}}"},
+ {label:"短路电流绝对值", tex:"I_k^{(n)}=m^{(n)}I_{a1}^{(n)}"}
+],
+symbols:[
+ {sym:"X_{\\Delta}^{(n)}", name:"附加电抗", unit:"—", range:"三相0、两相X2Σ、单相接地X2Σ+X0Σ、两相接地X2Σ∥X0Σ"},
+ {sym:"m^{(n)}", name:"比例系数", unit:"—", range:"三相1、两相√3、单相接地3、两相接地√3·√(1−X2ΣX0Σ/(X2Σ+X0Σ)²)"}
+],
+conditions:["不对称短路正序电流，等于在短路点每相接入附加电抗XΔ后发生三相短路的电流。","在求出X1Σ、X2Σ、X0Σ后，按短路类型确定XΔ与m，即可按三相短路方法计算。"],
+intuition:["正序等效定则把“不对称短路”统一成“接了个附加电抗的三相短路”，用一套通式搞定各种短路。","附加电抗XΔ代表负序、零序网络对正序电流的“拖累”，越复杂的不对称短路XΔ越大、正序电流越小。"],
+pitfalls:["各短路类型的XΔ与m要背准，尤其两相接地短路的m公式较复杂。","m是电流的比例系数，不是电压的。"],
+mnemonic:"三相加0、两相加X2、单相接地加X2+X0、两相接地加X2∥X0；m记1、√3、3、…",
+exampleA:{
+ diff:"★★★",
+ question:"某系统X1Σ=X2Σ=0.5、X0Σ=1.0、EaΣ=1（标幺），求a相单相接地短路的短路电流Ik。",
+ steps:[
+  {t:"(1) 附加电抗", r:"单相接地 \\(X_{\\Delta}=X_{2\\Sigma}+X_{0\\Sigma}=0.5+1.0=1.5\\)"},
+  {t:"(2) 正序电流", r:"\\(I_{a1}=\\dfrac{1}{0.5+1.5}=0.5\\)"},
+  {t:"(3) 短路电流", r:"\\(I_k=3\\times0.5=1.5\\)（标幺），m=3", why:"单相接地短路的比例系数m=3。"}
+ ]
+},
+exampleB:{
+ diff:"★★",
+ question:"两相短路与三相短路在正序等效定则中的附加电抗和比例系数各为多少？",
+ solution:[
+  {t:"两相短路", r:"\\(X_{\\Delta}=X_{2\\Sigma}\\)，\\(m=\\sqrt{3}\\)，故两相短路电流 \\(I_k^{(2)}=\\sqrt{3}\\,I_{a1}\\)。"},
+  {t:"三相短路", r:"\\(X_{\\Delta}=0\\)，m=1，即正常三相短路公式。"}
+ ]
+}
+},
+{
+id:"n35", name:"不对称短路的计算", chapter:"ch7", importance:"次常考", kind:"公式",
+questionType:["计算"],
+formulas:[
+ {label:"单相接地短路电流", tex:"I_k^{(1)}=\\dfrac{3E_{a\\Sigma}}{X_{1\\Sigma}+X_{2\\Sigma}+X_{0\\Sigma}}"},
+ {label:"两相短路电流", tex:"I_k^{(2)}=\\dfrac{\\sqrt{3}\\,E_{a\\Sigma}}{X_{1\\Sigma}+X_{2\\Sigma}}"}
+],
+symbols:[
+ {sym:"E_{a\\Sigma}", name:"正序等效电势", unit:"—(标幺)", range:"—"},
+ {sym:"X_{1\\Sigma},X_{2\\Sigma},X_{0\\Sigma}", name:"正、负、零序组合电抗", unit:"—", range:"—"}
+],
+conditions:["不计负荷（故障前空载）、不计接地阻抗与电弧阻抗。","两相短路与三相短路电流之比：同一点若X1Σ=X2Σ，则Ik(2)=√3/2·Ik(3)≈0.866Ik(3)。"],
+intuition:["不对称短路本质是把正、负、零序三个网络按故障类型“拼”成复合序网来解。","单相接地短路串联三个序网；两相短路正、负序网并联（反接）；两相接地短路三序网并联。"],
+pitfalls:["两相短路电流约为三相短路的0.866倍（X1Σ=X2Σ时），不是更大。","序网连接方式因短路类型不同而不同，别接错。"],
+mnemonic:"单相接地=三序串联；两相=正负序反并联。",
+exampleA:{
+ diff:"★★",
+ question:"某系统EaΣ=1、X1Σ=X2Σ=0.4、X0Σ=0.8（标幺），分别求单相接地短路与两相短路的短路电流。",
+ steps:[
+  {t:"单相接地", r:"\\(I_k^{(1)}=\\dfrac{3\\times1}{0.4+0.4+0.8}=\\dfrac{3}{1.6}=1.875\\)"},
+  {t:"两相短路", r:"\\(I_k^{(2)}=\\dfrac{\\sqrt{3}\\times1}{0.4+0.4}=\\dfrac{1.732}{0.8}=2.165\\)"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"同一点发生两相短路与三相短路，若X1Σ=X2Σ，两相短路电流与三相短路电流有何数量关系？",
+ solution:[
+  {t:"关系", r:"\\(I_k^{(2)}=\\dfrac{\\sqrt{3}E}{2X_{1\\Sigma}}=\\dfrac{\\sqrt{3}}{2}I_k^{(3)}\\approx0.866I_k^{(3)}\\)，即两相短路电流小于三相短路电流。"}
+ ]
+}
+},
+{
+id:"n36", name:"电力系统各序网络的建立", chapter:"ch7", importance:"次常考", kind:"方法/概念",
+questionType:["选择","简答"],
+formulas:[
+ {label:"短路点各序电压方程", tex:"U_{a1}=E_{a\\Sigma}-jX_{1\\Sigma}I_{a1},\\quad U_{a2}=-jX_{2\\Sigma}I_{a2},\\quad U_{a0}=-jX_{0\\Sigma}I_{a0}"}
+],
+symbols:[
+ {sym:"X_{1\\Sigma},X_{2\\Sigma},X_{0\\Sigma}", name:"各序网络对短路点的组合电抗", unit:"—", range:"—"},
+ {sym:"U_{a1},U_{a2},U_{a0}", name:"短路点各序电压", unit:"—", range:"—"}
+],
+conditions:["正序网络与三相短路等值网络相同；负序网络同正序但电源负序电势为0；零序网络从短路点出发，只含零序电流能通过的元件。","旋转元件正、负序电抗不同；静止元件正、负序相同。","变压器零序等值电路取决于绕组接线与中性点接地方式（YN接通、Y接地断路、Δ短路到地）。"],
+intuition:["正序网络是“正常电源+正序阻抗”；负序网络“无电源，只有负序阻抗”；零序网络“无电源，只靠故障点零序电压驱动，且只有接地通路”。","零序电流三相同相位，必须经大地或接地导体构成回路，所以零序网络最难建，关键是变压器接线和中性点接地。"],
+pitfalls:["发电机不产生负序、零序电势（负序、零序电势均为0）。","零序网络从短路点开始“沿接地通路”走，不通的元件舍去。"],
+mnemonic:"正序有电源、负序无电源、零序走接地。",
+exampleA:{
+ diff:"★",
+ question:"为什么负序网络中没有电源（负序电势为零），而零序网络中零序电流只能从短路点产生？",
+ steps:[
+  {t:"负序", r:"发电机只在正序下正常发电，不产生负序电势，故负序网络电源电势为0。"},
+  {t:"零序", r:"发电机零序电势为0，零序电流的唯一来源是故障点的零序电压，故零序网络从短路点出发，只含零序电流能通过的接地通路。"}
+ ]
+},
+exampleB:{
+ diff:"★★",
+ question:"YN,d接线变压器，其零序等值电路中三角形侧如何处理？",
+ solution:[
+  {t:"结论", r:"星形接地侧流过零序电流时，三角形侧感应出零序电动势并形成环流，相当于该侧绕组短路接地；其零序电抗为两绕组漏抗之和（励磁支路可视为断开）。"}
+ ]
+}
+},
+{
+id:"n37", name:"三段式相间短路电流保护", chapter:"ch10", importance:"常考", kind:"概念/方法",
+questionType:["选择","简答","判断"],
+formulas:[
+ {label:"I段（无时限电流速断）", tex:"t^{I}=0\\ \\text{s},\\quad I^{I}_{op}=K^{I}_{rel}I_{k.Bmax}"},
+ {label:"II段（带时限电流速断）", tex:"t^{II}=t^{I}_{next}+\\Delta t,\\quad I^{II}_{op}=K^{II}_{rel}I^{I}_{op(next)}/K_{b.min}"},
+ {label:"III段（定时限过电流）", tex:"I^{III}_{op}=\\dfrac{K^{III}_{rel}K_{ss}I_{Lmax}}{K_{re}},\\quad \\text{阶梯时限}t^{III}"}
+],
+symbols:[
+ {sym:"I^{I}_{op},I^{II}_{op},I^{III}_{op}", name:"I、II、III段动作电流", unit:"kA", range:"—"},
+ {sym:"K^{I}_{rel},K^{II}_{rel},K^{III}_{rel}", name:"可靠系数", unit:"—", range:"1.2~1.3/1.1~1.2/1.15~1.25"},
+ {sym:"K_{re}", name:"返回系数", unit:"—", range:"约0.85"},
+ {sym:"K_{ss}", name:"自启动系数", unit:"—", range:"—"}
+],
+conditions:["I段只保护本线路一部分（保护范围≥15%线路长）；II段保护本线路全长并延伸至相邻线；III段作近、远后备。","II段与相邻线I段配合；III段靠阶梯时限保证选择性。"],
+intuition:["三段就像“三道防线”：I段最快但够不到全线，II段能到全线但稍慢，III段最慢但最远（做后备）。","I段用躲过线路末端最大短路电流整定，保证不越界（有选择性）。","III段用躲过最大负荷电流并可靠返回整定，靠时间阶梯逐级配合。"],
+pitfalls:["I段不能保护线路全长（这是它的固有特点，靠II段补）。","三段整定公式不同，别串公式：I段乘K¹rel、II段配合相邻I段、III段除Kre。"],
+mnemonic:"I段快而短、II段全而稍慢、III段慢而远（后备）。",
+exampleA:{
+ diff:"★",
+ question:"说明三段式电流保护中I、II、III段各自的保护范围与作用。",
+ steps:[
+  {t:"I段", r:"无时限电流速断，只保护本线路首端一部分，动作时间0s，有选择性。"},
+  {t:"II段", r:"带时限电流速断，保护本线路全长并延伸至相邻线，与相邻线I段配合，延时Δt。"},
+  {t:"III段", r:"定时限过电流，作本线路近后备和相邻元件远后备，靠阶梯时限保证选择性。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"为什么无时限电流速断保护不能保护线路全长？",
+ solution:[
+  {t:"原因", r:"为保证选择性，I段必须躲过线路末端最大短路电流，其动作电流大于末端短路电流，故只能保护线路首端一部分（要求范围≥15%线路长），剩余部分由II段保护。"}
+ ]
+}
+},
+{
+id:"n38", name:"无时限电流速断保护整定（I段）", chapter:"ch10", importance:"常考", kind:"公式",
+questionType:["计算"],
+formulas:[
+ {label:"动作电流", tex:"I^{I}_{op}=K^{I}_{rel}I_{k.Bmax}"},
+ {label:"动作时间", tex:"t^{I}=0\\ \\text{s}"}
+],
+symbols:[
+ {sym:"I^{I}_{op}", name:"I段动作电流", unit:"kA", range:"—"},
+ {sym:"K^{I}_{rel}", name:"可靠系数", unit:"—", range:"1.2~1.3"},
+ {sym:"I_{k.Bmax}", name:"本线路末端（B母线）最大短路电流", unit:"kA", range:"最大运行方式下三相短路"}
+],
+conditions:["躲过本线路末端最大运行方式下三相短路电流。","灵敏度用保护范围校验，要求保护范围不少于线路长度的15%（最不利情况下按两相短路求lmin）。"],
+intuition:["I段整定原则是“宁可少保护，也不误动越界”——躲过末端最大短路电流，保证不会保护到下一线路去（有选择性）。","因为动作电流比末端短路电流还大，所以靠近末端的那段线路I段够不着。"],
+pitfalls:["用“最大运行方式”的末端三相短路电流Ik.Bmax，不是最小。","灵敏度校验用“最小运行方式下两相短路”求保护范围。"],
+mnemonic:"I段躲末端最大短路电流，Krel取1.2~1.3，t=0。",
+exampleA:{
+ diff:"★★",
+ question:"某线路AB，最大运行方式下B母线三相短路电流Ik.Bmax=1.5kA，可靠系数K¹rel=1.3，求无时限电流速断保护的动作电流与动作时间。",
+ steps:[
+  {t:"动作电流", r:"\\(I^{I}_{op}=1.3\\times1.5=1.95\\ \\text{kA}\\)"},
+  {t:"动作时间", r:"\\(t^{I}=0\\ \\text{s}\\)"}
+ ]
+},
+exampleB:{
+ diff:"★★",
+ question:"为什么无时限电流速断保护的灵敏度要用“保护范围（线路长度百分数）”校验，而不是用灵敏系数Ksen？",
+ solution:[
+  {t:"原因", r:"I段电流大于末端短路电流，无法用“末端短路电流/动作电流”定义灵敏系数，故改用保护范围（最不利情况下保护到线路长度的百分数，要求≥15%）来校验。"}
+ ]
+}
+},
+{
+id:"n39", name:"定时限过电流保护整定（III段）", chapter:"ch10", importance:"常考", kind:"公式",
+questionType:["计算"],
+formulas:[
+ {label:"动作电流", tex:"I^{III}_{op}=\\dfrac{K^{III}_{rel}K_{ss}I_{Lmax}}{K_{re}}"},
+ {label:"阶梯时限", tex:"t^{III}_{n}=t^{III}_{n+1}+\\Delta t"}
+],
+symbols:[
+ {sym:"K^{III}_{rel}", name:"可靠系数", unit:"—", range:"1.15~1.25"},
+ {sym:"K_{ss}", name:"电动机自启动系数", unit:"—", range:"—"},
+ {sym:"I_{Lmax}", name:"最大负荷电流", unit:"A", range:"—"},
+ {sym:"K_{re}", name:"电流元件返回系数", unit:"—", range:"约0.85"}
+],
+conditions:["正常运行并伴有电动机自启动时流过最大负荷电流不动作；外部故障切除后能可靠返回。","靠阶梯时限tIII逐级配合保证选择性（离电源越近时限越长）。"],
+intuition:["III段要“躲最大负荷电流”，但故障切除后还要能“可靠返回”（返回电流>最大负荷电流），所以动作电流要把Kss、Kre都算进去。","Kre在分母，Kre越小（返回能力越差），动作电流越大。"],
+pitfalls:["Kre在分母（0.85），别忘了除。","III段时限按阶梯原则整定，离电源越近时限越长。"],
+mnemonic:"III段=Krel×Kss×ILmax÷Kre；时限逐级加Δt。",
+exampleA:{
+ diff:"★★",
+ question:"某线路最大负荷电流ILmax=300A，电动机自启动系数Kss=1.5，返回系数Kre=0.85，可靠系数K³rel=1.2，求定时限过电流保护动作电流。",
+ steps:[
+  {t:"计算", r:"\\(I^{III}_{op}=\\dfrac{1.2\\times1.5\\times300}{0.85}=635\\ \\text{A}\\)"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"定时限过电流保护如何保证选择性？",
+ solution:[
+  {t:"方法", r:"动作电流躲过最大负荷电流（并可靠返回），动作时间按阶梯原则整定：越靠近电源时限越长（tIII1>tIII2>tIII3…），从而在故障时由离故障点最近的保护先动作。"}
+ ]
+}
+},
+{
+id:"n40", name:"灵敏系数与返回系数", chapter:"ch10", importance:"常考", kind:"公式",
+questionType:["计算","选择","填空"],
+formulas:[
+ {label:"灵敏系数（上升量动作）", tex:"K_{sen}=\\dfrac{\\text{保护范围内金属短路时故障参数最小计算值}}{\\text{保护整定值}}"},
+ {label:"灵敏系数（下降量动作）", tex:"K_{sen}=\\dfrac{\\text{保护整定值}}{\\text{保护范围内金属短路时故障参数最大计算值}}"},
+ {label:"返回系数", tex:"K_{re}=\\dfrac{I_{re}}{I_{op}}"}
+],
+symbols:[
+ {sym:"K_{sen}", name:"灵敏系数", unit:"—", range:"一般≥1.2~1.5"},
+ {sym:"K_{re}", name:"返回系数", unit:"—", range:"电流元件约0.85"},
+ {sym:"I_{op},I_{re}", name:"动作电流、返回电流", unit:"A", range:"—"}
+],
+conditions:["反应物理量上升而动作的保护（如过流）：Ksen=最小计算值/整定值。","反应物理量下降而动作的保护（如低电压）：Ksen=整定值/最大计算值。","返回系数Kre=返回电流/动作电流。"],
+intuition:["灵敏系数衡量“保护对范围内故障的反应能力”，用最不利（最小）故障参数除整定值。","返回系数反映继电器动作后能否可靠“松开”，返回电流总小于动作电流，故Kre<1。"],
+pitfalls:["上升量与下降量动作的Ksen公式是倒数关系，别用反。","Kre=Ire/Iop<1，与可靠系数Krel(>1)相反。"],
+mnemonic:"灵敏=最小故障量÷整定值；返回系数=返回÷动作（<1）。",
+exampleA:{
+ diff:"★★",
+ question:"某过电流保护动作电流Iop=500A，保护范围内末端最小两相短路电流Ik.min=1200A，求灵敏系数。",
+ steps:[
+  {t:"计算", r:"\\(K_{sen}=\\dfrac{I_{k.min}}{I_{op}}=\\dfrac{1200}{500}=2.4\\)", why:"过流为上升量动作，用最小故障电流/整定值。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"某电流继电器动作电流Iop=5A，返回电流Ire=4.2A，求返回系数。",
+ solution:[
+  {t:"计算", r:"\\(K_{re}=\\dfrac{I_{re}}{I_{op}}=\\dfrac{4.2}{5}=0.84\\)。"}
+ ]
+}
+},
+{
+id:"n41", name:"对继电保护的“四性”要求", chapter:"ch10", importance:"了解", kind:"概念",
+questionType:["选择","简答"],
+formulas:[],
+symbols:[],
+conditions:["四性：选择性、速动性、灵敏性、可靠性。","选择性：仅切除故障元件，尽量缩小停电范围。","可靠性：范围内故障应动作（不拒动），范围外故障不应动作（不误动）。"],
+intuition:["选择性——只切坏的那个，不冤枉好的；速动性——切得越快设备越少受伤；灵敏性——范围内故障要能感觉到；可靠性——该动必动、不该动不动。"],
+pitfalls:["“该动而不动=拒动，不该动而动=误动”，两者都属于可靠性范畴。","速动性与选择性有时矛盾（快可能越界），靠分段配合折中。"],
+mnemonic:"选、速、灵、可——快准狠还不误伤。",
+exampleA:{
+ diff:"★",
+ question:"简述继电保护“四性”的基本要求。",
+ steps:[
+  {t:"选择性", r:"仅切除故障元件，尽可能缩小停电范围，保证非故障部分继续运行。"},
+  {t:"速动性", r:"快速切除故障，减少设备在故障电流下受损、利于系统稳定与电动机自启动。"},
+  {t:"灵敏性", r:"对保护范围内故障或不正常运行状态有足够反应能力（用灵敏系数衡量）。"},
+  {t:"可靠性", r:"范围内故障应动作（不拒动），范围外故障不应动作（不误动）。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"“保护拒动”与“保护误动”分别是什么意思？",
+ solution:[
+  {t:"拒动", r:"保护范围内发生该切除的故障时，保护却不动作。"},
+  {t:"误动", r:"保护范围外（或不该动作时），保护错误动作。"}
+ ]
+}
+},
+{
+id:"n42", name:"二次接线图的分类", chapter:"ch11", importance:"常考", kind:"概念",
+questionType:["选择","简答","判断"],
+formulas:[],
+symbols:[],
+conditions:["二次接线图分为：原理接线图、展开接线图、安装接线图。","安装接线图包括：屏面布置图、屏背面接线图、端子排图。","屏背面接线与端子排采用“相对编号法”。"],
+intuition:["原理接线图把元件整体画在一起，看清“原理”；展开图把线圈、触点拆开按回路分画，方便查“动作过程”（现场最常用）。","安装接线图指导施工接线，用相对编号法保证导线“从哪来到哪去”不接错。"],
+pitfalls:["展开图同一元件线圈与触点分开画、但用相同文字标号，别当成不同元件。","“相对编号法”是端子互相标对端编号。"],
+mnemonic:"原理看整体、展开看回路、安装看接线。",
+exampleA:{
+ diff:"★",
+ question:"说明原理接线图、展开接线图、安装接线图各自的特点与用途。",
+ steps:[
+  {t:"原理接线图", r:"元件及设备以整体形式表示，相互联系的部件画在同一图上，用于表示工作原理，给人整体概念。"},
+  {t:"展开接线图", r:"将设备部件解体，按交流电流、交流电压、直流、信号回路分开画，同一元件线圈与触点用相同文字标号，现场使用最普遍。"},
+  {t:"安装接线图", r:"含屏面布置图、屏背面接线图、端子排图，用于制造、施工安装、检修。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"什么是“相对编号法”？",
+ solution:[
+  {t:"定义", r:"甲乙两个端子需用导线连接时，在甲端子旁标乙端子编号，在乙端子旁标甲端子编号，互为编号，确保导线从哪来到哪去一目了然，防止接错。"}
+ ]
+}
+},
+{
+id:"n43", name:"断路器控制回路的基本要求", chapter:"ch11", importance:"了解", kind:"概念",
+questionType:["选择","简答","判断"],
+formulas:[],
+symbols:[],
+conditions:["①能手动跳、合闸，又能由继电保护与自动装置自动跳、合闸，操作完成后自动切断脉冲电流。","②有防止“跳跃”的闭锁装置。","③能指示合、分闸位置信号。","④自动跳、合闸有明显信号。","⑤能监视熔断器工作状态及跳合闸回路完整性。"],
+intuition:["“跳跃”是指合闸于故障线路时，保护跳闸、合闸脉冲又未消失导致反复跳合，需防跳闭锁。","信号回路按“不对应原则”设计：控制开关位置与断路器实际位置不一致时发出信号。"],
+pitfalls:["防跳针对“多次连续跳合闸”，不是防短路。","“不对应原则”=控制开关位置与断路器位置不一致。"],
+mnemonic:"手动+自动、防跳、位置信号、事故信号、熔断器监视。",
+exampleA:{
+ diff:"★",
+ question:"列出对断路器控制回路的基本要求（至少四条）。",
+ steps:[
+  {t:"要求", r:"①手动与自动跳合闸，完成后自动切断脉冲；②防“跳跃”闭锁；③合、分闸位置信号；④自动跳合闸有明显信号；⑤监视熔断器与回路完整性。"}
+ ]
+},
+exampleB:{
+ diff:"★",
+ question:"断路器控制回路中为什么要设“防跳”闭锁装置？",
+ solution:[
+  {t:"原因", r:"合闸于故障线路时，保护动作跳闸，若合闸脉冲仍存在，断路器会反复跳—合—跳，形成“跳跃”，损坏断路器。防跳闭锁可保证每次合闸脉冲只允许断路器合闸一次。"}
+ ]
+}
+}
+],
+edges: [
+{
+id:"e01", source:"n13", target:"n14", type:"联立使用",
+relation:"需要系数法要求先把各设备换算到统一工作制下的“设备容量”，才能代入Pca=Kd·ΣPe；设备容量换算是需要系数法的前置步骤。",
+order:"先换算每台（组）设备的设备容量Pe，再加和得ΣPe，最后乘需要系数Kd得计算负荷。",
+example:{
+ diff:"★★",
+ question:"某380V车间线路接有：冷加工机床20台共50kW（Kd=0.2、cosφ=0.5）；电焊机2台共42kVA（cosφ=0.6、εN=65%、Kd=0.35）。求车间总有功计算负荷。",
+ steps:[
+  {t:"(1) 换算电焊机设备容量", r:"电焊机统一换算到ε=100%：\\(P_e=S_N\\cos\\varphi\\sqrt{\\varepsilon_N}=42\\times0.6\\times\\sqrt{0.65}=20.3\\ \\text{kW}\\)", uses:["n14"]},
+  {t:"(2) 机床组计算负荷", r:"\\(P_{ca1}=0.2\\times50=10\\ \\text{kW}\\)", uses:["n13"]},
+  {t:"(3) 电焊机组计算负荷", r:"\\(P_{ca2}=0.35\\times20.3=7.1\\ \\text{kW}\\)", uses:["n13"]},
+  {t:"(4) 总计", r:"\\(P_{ca}=10+7.1=17.1\\ \\text{kW}\\)（如再乘同时系数KΣ则按题意取）"}
+ ]
+}
+},
+{
+id:"e02", source:"n13", target:"n19", type:"条件补充",
+relation:"单组设备用需要系数法求计算负荷；多个设备组的最大负荷不会同时出现，汇总到母线时须乘同时系数KΣ。",
+order:"先对各组分别用Kd算Pca、Qca，再乘KΣ求和得母线总计算负荷。",
+example:{
+ diff:"★★",
+ question:"某车间两组设备：机床组Pca1=10kW、Qca1=17.3kvar；通风机组Pca2=4kW、Qca2=3kvar。取同时系数KΣ=0.9，求总有功、总无功计算负荷。",
+ steps:[
+  {t:"(1) 各组计算负荷", r:"由需要系数法得 Pca1=10、Qca1=17.3；Pca2=4、Qca2=3。", uses:["n13"]},
+  {t:"(2) 汇总乘KΣ", r:"\\(P_{ca}=0.9\\times(10+4)=12.6\\ \\text{kW}\\)，\\(Q_{ca}=0.9\\times(17.3+3)=18.27\\ \\text{kvar}\\)", uses:["n19"]}
+ ]
+}
+},
+{
+id:"e03", source:"n13", target:"n16", type:"联立使用",
+relation:"需要系数法先求出有功计算负荷Pca，再用功率因数cosφ/tanφ配出无功Qca和视在Sca，两者合起来才是一套完整计算负荷。",
+order:"Pca=KdΣPe → Qca=Pca·tanφ → Sca=Pca/cosφ。",
+example:{
+ diff:"★★",
+ question:"某用电设备组Kd=0.2、ΣPe=50kW、cosφ=0.5，求有功、无功、视在计算负荷。",
+ steps:[
+  {t:"有功", r:"\\(P_{ca}=0.2\\times50=10\\ \\text{kW}\\)", uses:["n13"]},
+  {t:"无功", r:"\\(Q_{ca}=P_{ca}\\tan\\varphi=10\\times1.73=17.3\\ \\text{kvar}\\)（cosφ=0.5→tanφ=1.73）", uses:["n16"]},
+  {t:"视在", r:"\\(S_{ca}=P_{ca}/\\cos\\varphi=10/0.5=20\\ \\text{kVA}\\)", uses:["n16"]}
+ ]
+}
+},
+{
+id:"e04", source:"n15", target:"n16", type:"推导/变形",
+relation:"无功补偿容量公式Qc=αPca(tanφ1−tanφ2)正是由功率因数角的正切tanφ=Q/P推导而来，本质是补偿前后无功之差。",
+order:"由cosφ1、cosφ2查（算）得tanφ1、tanφ2，代入求Qc。",
+example:{
+ diff:"★★",
+ question:"某厂计算负荷Pca=2400kW、平均功率因数0.67，要求提高到0.9，α=0.75，求补偿容量。",
+ steps:[
+  {t:"(1) 求正切值", r:"\\(\\tan\\varphi_1=\\tan(\\arccos0.67)=1.108\\)，\\(\\tan\\varphi_2=\\tan(\\arccos0.9)=0.484\\)", uses:["n16"]},
+  {t:"(2) 补偿容量", r:"\\(Q_c=0.75\\times2400\\times(1.108-0.484)=1122.66\\ \\text{kvar}\\)", uses:["n15"]}
+ ]
+}
+},
+{
+id:"e05", source:"n15", target:"n13", type:"联立使用",
+relation:"补偿容量公式里的Pca就是需要系数法算出的全企业有功计算负荷，两者必须配套使用。",
+order:"先用需要系数法求出Pca，再代入Qc=αPca(tanφ1−tanφ2)确定补偿容量。",
+example:{
+ diff:"★★",
+ question:"某厂经需要系数法算得Pca=1800kW，平均功率因数0.7，拟补偿到0.92，α=0.75，求补偿容量。",
+ steps:[
+  {t:"(1) Pca来源", r:"Pca=1800kW，由需要系数法逐级汇总得到。", uses:["n13"]},
+  {t:"(2) 补偿容量", r:"tanφ1=tan(arccos0.7)=1.02，tanφ2=tan(arccos0.92)=0.426；\\(Q_c=0.75\\times1800\\times(1.02-0.426)=801.9\\ \\text{kvar}\\)", uses:["n15"]}
+ ]
+}
+},
+{
+id:"e06", source:"n18", target:"n13", type:"联立使用",
+relation:"由变压器低压侧计算负荷Sca3推高压侧计算负荷时，要先加变压器的损耗（ΔPT、ΔQT），损耗用经验公式估算。",
+order:"低压母线计算负荷Sca3 → 估算ΔPT、ΔQT → 高压侧Pca4=Pca3+ΔPT、Qca4=Qca3+ΔQT。",
+example:{
+ diff:"★★",
+ question:"某车间变低压侧计算负荷Sca3=800kVA、Pca3=640kW、Qca3=480kvar，低损耗变压器，求高压侧计算负荷。",
+ steps:[
+  {t:"(1) 损耗估算", r:"\\(\\Delta P_T=0.015\\times800=12\\ \\text{kW}\\)，\\(\\Delta Q_T=0.06\\times800=48\\ \\text{kvar}\\)", uses:["n18"]},
+  {t:"(2) 高压侧", r:"\\(P_{ca4}=640+12=652\\ \\text{kW}\\)，\\(Q_{ca4}=480+48=528\\ \\text{kvar}\\)", uses:["n13"]}
+ ]
+}
+},
+{
+id:"e07", source:"n17", target:"n13", type:"联立使用",
+relation:"年最大负荷利用小时数Tmax=A/Pmax中的Pmax就是计算负荷P30（半小时最大负荷），二者共用同一最大负荷定义。",
+order:"先由负荷曲线确定计算负荷Pmax（=P30），再用全年电量A除它得Tmax。",
+example:{
+ diff:"★★",
+ question:"某厂经需要系数法算得年最大负荷Pmax=8000kW，全年耗电A=5000万kW·h，求年最大负荷利用小时数。",
+ steps:[
+  {t:"(1) Pmax", r:"Pmax=8000kW，即半小时最大负荷（计算负荷）P30。", uses:["n13"]},
+  {t:"(2) Tmax", r:"\\(T_{max}=A/P_{max}=5\\times10^{7}/8000=6250\\ \\text{h}\\)", uses:["n17"]}
+ ]
+}
+},
+{
+id:"e08", source:"n20", target:"n21", type:"对偶/对照",
+relation:"线路的电阻r与电抗x构成单位长度的串联阻抗r+jx；电阻主要随截面积与材料变，电抗主要随几何均距与半径变。",
+order:"先分别算r=ρ/S和x=0.1445lg(Djp/r)，再合成z=r+jx。",
+example:{
+ diff:"★★",
+ question:"某LGJ-185铝绞线（ρ=31.5、截面积185mm²），水平排列D=4m、导线半径r=9.51mm，求单位长度阻抗r+jx。",
+ steps:[
+  {t:"(1) 电阻", r:"\\(r_0=31.5/185=0.17\\ \\Omega/\\text{km}\\)", uses:["n20"]},
+  {t:"(2) 电抗", r:"\\(D_{jp}=1.26\\times4=5.04\\text{m}\\)，\\(x_1=0.1445\\lg(5.04/0.00951)=0.39\\ \\Omega/\\text{km}\\)", uses:["n21"]},
+  {t:"(3) 阻抗", r:"\\(z=r_0+jx_1=0.17+j0.39\\ \\Omega/\\text{km}\\)"}
+ ]
+}
+},
+{
+id:"e09", source:"n21", target:"n22", type:"对偶/对照",
+relation:"电抗x反映线路串联感性参数，电纳b反映线路并联容性参数（对地电容）；二者是一对“串联感抗↔并联容纳”的对偶量。",
+order:"先算电抗x、电纳b，构成线路π型等值电路的两个参数（电导g一般取0）。",
+example:{
+ diff:"★★",
+ question:"某线路Djp=5.04m、r=9.51mm，求单位长度电抗x1与电纳b1。",
+ steps:[
+  {t:"电抗", r:"\\(x_1=0.1445\\lg(5.04/0.00951)=0.39\\ \\Omega/\\text{km}\\)", uses:["n21"]},
+  {t:"电纳", r:"\\(b_1=\\dfrac{7.58\\times10^{-6}}{\\lg(5.04/0.00951)}=2.78\\times10^{-6}\\ \\text{S/km}\\)", uses:["n22"]}
+ ]
+}
+},
+{
+id:"e10", source:"n23", target:"n27", type:"特例/推广",
+relation:"三绕组变压器的参数计算是双绕组变压器参数计算方法的推广：先解耦求出各绕组短路损耗/短路电压，再套用双绕组公式。",
+order:"三绕组先求各绕组ΔPki、Uki%，再用双绕组的R、X公式逐绕组计算。",
+example:{
+ diff:"★★",
+ question:"某三绕组变压器解耦得绕组1短路损耗ΔPk1=65kW、短路电压Uk1%=10%，SN=20MVA、UN=110kV，求绕组1的电阻与电抗。",
+ steps:[
+  {t:"解耦", r:"ΔPk1=65kW、Uk1%=10%由三绕组变压器两两短路数据解耦得到。", uses:["n27"]},
+  {t:"套双绕组公式", r:"\\(R_1=\\dfrac{65\\times110^{2}}{1000\\times20^{2}}=1.97\\ \\Omega\\)，\\(X_1=\\dfrac{10\\times110^{2}}{100\\times20}=60.5\\ \\Omega\\)", uses:["n23"]}
+ ]
+}
+},
+{
+id:"e11", source:"n23", target:"n18", type:"对偶/对照",
+relation:"双绕组变压器参数（RT、XT、GT、BT）是精确公式（由短路/空载试验数据算）；变压器损耗估算（ΔPT≈0.015Sca3等）是选变压器前的粗略估算，二者一精确一近似。",
+order:"已选定变压器用精确参数计算；尚未选定时用经验公式估算损耗。",
+example:{
+ diff:"★★",
+ question:"某车间变低压侧计算负荷Sca3=1000kVA，拟选低损耗变压器。若已知该变压器ΔPk=135kW、Uk%=10.5、SN=20MVA、UN=110kV，分别给出估算损耗与精确电阻RT。",
+ steps:[
+  {t:"估算损耗", r:"\\(\\Delta P_T\\approx0.015\\times1000=15\\ \\text{kW}\\)，\\(\\Delta Q_T\\approx0.06\\times1000=60\\ \\text{kvar}\\)", uses:["n18"]},
+  {t:"精确电阻", r:"\\(R_T=\\dfrac{135\\times110^{2}}{1000\\times20^{2}}=4.08\\ \\Omega\\)", uses:["n23"]}
+ ]
+}
+},
+{
+id:"e12", source:"n24", target:"n25", type:"联立使用",
+relation:"潮流计算中，先由功率损耗公式求出各支路功率（用到P、Q、U），再由电压降落公式求各节点电压，二者交替配合。",
+order:"先用UN近似算功率损耗与分布，再用真实电压算电压降落。",
+example:{
+ diff:"★★★",
+ question:"某线路末端S2=10+j6MVA、U2=110kV、R=4Ω、X=8Ω，求线路有功损耗与首端电压。",
+ steps:[
+  {t:"(1) 功率损耗", r:"\\(\\Delta S=\\dfrac{10^{2}+6^{2}}{110^{2}}(4+j8)=0.04+j0.08\\ \\text{MVA}\\)", uses:["n25"]},
+  {t:"(2) 首端功率", r:"\\(S_1=10.04+j6.08\\ \\text{MVA}\\)"},
+  {t:"(3) 电压降落", r:"\\(\\Delta U=\\dfrac{10.04\\times4+6.08\\times8}{110}=0.81\\ \\text{kV}\\)，\\(U_1\\approx110+0.81=110.81\\ \\text{kV}\\)", uses:["n24"]}
+ ]
+}
+},
+{
+id:"e13", source:"n25", target:"n26", type:"联立使用",
+relation:"开式网潮流第一步就是逐段计算功率损耗，功率损耗公式是开式网功率分布计算的核心工具。",
+order:"从末端逆功率方向逐段用ΔS公式累加损耗，得到各段功率分布。",
+example:{
+ diff:"★★",
+ question:"开式网末端负荷S=8+j5MVA，末端线路支路R=5Ω、X=10Ω、UN=110kV，求流入该支路的功率。",
+ steps:[
+  {t:"功率损耗", r:"\\(\\Delta S=\\dfrac{8^{2}+5^{2}}{110^{2}}(5+j10)=\\dfrac{89}{12100}(5+j10)=0.037+j0.074\\ \\text{MVA}\\)", uses:["n25"]},
+  {t:"流入功率", r:"\\(S'=8+j5+0.037+j0.074=8.037+j5.074\\ \\text{MVA}\\)", uses:["n26"]}
+ ]
+}
+},
+{
+id:"e14", source:"n24", target:"n26", type:"联立使用",
+relation:"开式网潮流第二步从电源点顺功率方向，用电压降落纵分量公式逐节点求电压，是电压分布计算的关键。",
+order:"在第一步求出功率分布后，从首端真实电压出发逐段减ΔU得各节点电压。",
+example:{
+ diff:"★★",
+ question:"某开式网首端电压Ua=118kV，一段线路R=4Ω、X=8Ω，流经功率S=10.11+j6.2MVA，求末端电压Ub。",
+ steps:[
+  {t:"电压降落", r:"\\(\\Delta U=\\dfrac{10.11\\times4+6.2\\times8}{118}=0.76\\ \\text{kV}\\)", uses:["n24"]},
+  {t:"末端电压", r:"\\(U_b=118-0.76=117.24\\ \\text{kV}\\)", uses:["n26"]}
+ ]
+}
+},
+{
+id:"e15", source:"n28", target:"n29", type:"联立使用",
+relation:"无限大电源三相短路的短路电流用标幺值计算最简便：先算各元件电抗标幺值，再Ip*=1/XΣ*。",
+order:"选Sd、Ud=Uav → 算各元件电抗标幺值 → 求XΣ* → Ip*=1/XΣ*。",
+example:{
+ diff:"★★",
+ question:"某系统Sd=100MVA、Ud=37kV，线路XL*=0.151、变压器XT*=0.525，求三相短路电流有名值。",
+ steps:[
+  {t:"(1) 总电抗标幺值", r:"\\(X_{\\Sigma*}=0.151+0.525=0.676\\)", uses:["n28"]},
+  {t:"(2) 短路电流", r:"\\(I_p=\\dfrac{S_d}{\\sqrt{3}U_d X_{\\Sigma*}}=\\dfrac{100}{\\sqrt{3}\\times37\\times0.676}=2.31\\ \\text{kA}\\)", uses:["n29"]}
+ ]
+}
+},
+{
+id:"e16", source:"n29", target:"n30", type:"推导/变形",
+relation:"冲击电流ish是在短路电流周期分量Ip基础上乘冲击系数Ksh与√2得到的，二者同源。",
+order:"先求Ip（周期分量），再按短路点位置取Ksh得ish=Ksh√2Ip。",
+example:{
+ diff:"★★",
+ question:"某三相短路电流周期分量Ip=2.31kA，短路点在其他地点（Ksh=1.8），求冲击电流。",
+ steps:[
+  {t:"周期分量", r:"Ip=2.31kA（由无限大电源短路公式求得）。", uses:["n29"]},
+  {t:"冲击电流", r:"\\(i_{sh}=1.8\\times\\sqrt{2}\\times2.31=5.88\\ \\text{kA}\\)", uses:["n30"]}
+ ]
+}
+},
+{
+id:"e17", source:"n28", target:"n31", type:"条件补充",
+relation:"转移电抗的求解（网络化简、单位电流法等）通常在标幺制下进行，各元件电抗先统一换算成标幺值。",
+order:"先建标幺值等值网络，再做Y-Δ等变换求各电源对短路点的转移电抗。",
+example:{
+ diff:"★★",
+ question:"某标幺值网络（Sd=100MVA）中星形三支路X1=0.1、X2=0.2、X3=0.4，求Y→Δ变换后的X12。",
+ steps:[
+  {t:"标幺值网络", r:"各支路已统一为标幺值（基准Sd=100MVA）。", uses:["n28"]},
+  {t:"Y→Δ", r:"\\(X_{12}=\\dfrac{0.1\\times0.2+0.2\\times0.4+0.4\\times0.1}{0.4}=\\dfrac{0.14}{0.4}=0.35\\)", uses:["n31"]}
+ ]
+}
+},
+{
+id:"e18", source:"n31", target:"n32", type:"联立使用",
+relation:"计算曲线法需先把各电源的转移电抗按发电机额定容量归算为计算电抗Xc，转移电抗是计算电抗的前置量。",
+order:"求转移电抗Xik → Xc=Xik·SNi/Sd → 查计算曲线得周期分量。",
+example:{
+ diff:"★★",
+ question:"某发电机转移电抗Xik=0.24（Sd=100MVA基准），SN=60MVA，求计算电抗。",
+ steps:[
+  {t:"转移电抗", r:"Xik=0.24（由网络化简或单位电流法求得）。", uses:["n31"]},
+  {t:"计算电抗", r:"\\(X_c=0.24\\times\\dfrac{60}{100}=0.144\\)", uses:["n32"]}
+ ]
+}
+},
+{
+id:"e19", source:"n32", target:"n29", type:"特例/推广",
+relation:"无限大电源短路是有限容量系统在“电源内阻抗可忽略”时的特例；有限容量用计算曲线法，无限大电源单独按1/X∞k计算。",
+order:"区分电源类型：无限大电源不查曲线，有限容量电源查计算曲线。",
+example:{
+ diff:"★★",
+ question:"某短路点由一无限大电源（X∞k=0.5）和一台有限容量发电机（Xc=0.4，t=0时查曲线得It*=2.0）共同供电，Sd=100MVA、Ud=115kV，分别求二者供出的周期分量电流。",
+ steps:[
+  {t:"无限大电源", r:"\\(I_{\\infty}=\\dfrac{1}{X_{\\infty k}}\\cdot\\dfrac{S_d}{\\sqrt{3}U_d}=\\dfrac{1}{0.5}\\times\\dfrac{100}{\\sqrt{3}\\times115}=1.004\\ \\text{kA}\\)", uses:["n29"]},
+  {t:"有限容量电源", r:"由Xc=0.4查曲线得It*=2.0，再折算有名值（×发电机额定电流基准）。", uses:["n32"]}
+ ]
+}
+},
+{
+id:"e20", source:"n33", target:"n36", type:"推导/变形",
+relation:"对称分量法把不对称三相量分解为正、负、零序分量，序网络正是分别针对这三序分量建立的等值网络。",
+order:"先分解出正/负/零序，再分别建立正序、负序、零序网络。",
+example:{
+ diff:"★★",
+ question:"说明对称分量法与序网络建立之间的逻辑关系。",
+ steps:[
+  {t:"分解", r:"对称分量法把任意不对称三相量拆成正序、负序、零序三组对称分量（以a相为基准）。", uses:["n33"]},
+  {t:"建网", r:"对三序分别建正序（含电源）、负序（无电源）、零序（走接地通路）网络，各序独立求解。", uses:["n36"]}
+ ]
+}
+},
+{
+id:"e21", source:"n33", target:"n34", type:"推导/变形",
+relation:"正序等效定则建立在对称分量法之上：把负序、零序网络的影响折算成附加电抗XΔ，使不对称短路统一成三相短路形式。",
+order:"对称分量法给出各序电压方程，正序等效定则据此归纳出通式Ia1=E/(X1Σ+XΔ)。",
+example:{
+ diff:"★★",
+ question:"某系统X1Σ=X2Σ=0.5、X0Σ=1.0、E=1，求单相接地短路的正序电流Ia1。",
+ steps:[
+  {t:"对称分量", r:"不对称短路需分解为三序求解（对称分量法思想）。", uses:["n33"]},
+  {t:"正序等效", r:"单相接地 \\(X_{\\Delta}=X_{2\\Sigma}+X_{0\\Sigma}=1.5\\)，\\(I_{a1}=\\dfrac{1}{0.5+1.5}=0.5\\)", uses:["n34"]}
+ ]
+}
+},
+{
+id:"e22", source:"n34", target:"n35", type:"推导/变形",
+relation:"正序等效定则给出正序电流通式与比例系数m，乘以m即得不称短路电流绝对值，是不对称短路计算的总纲。",
+order:"由正序等效定则得Ia1与m → Ik=m·Ia1。",
+example:{
+ diff:"★★",
+ question:"某系统X1Σ=X2Σ=0.4、X0Σ=0.8、E=1，求单相接地短路电流。",
+ steps:[
+  {t:"正序电流", r:"\\(I_{a1}=\\dfrac{1}{0.4+0.4+0.8}=0.625\\)", uses:["n34"]},
+  {t:"短路电流", r:"\\(I_k^{(1)}=3\\times0.625=1.875\\)", uses:["n35"]}
+ ]
+}
+},
+{
+id:"e23", source:"n36", target:"n35", type:"联立使用",
+relation:"不对称短路计算必须先建立各序网络、求出X1Σ、X2Σ、X0Σ，才能按短路类型套用公式求短路电流。",
+order:"建序网络→求组合电抗→按短路类型求Ik。",
+example:{
+ diff:"★★",
+ question:"某系统由序网络求得X1Σ=0.4、X2Σ=0.4、X0Σ=0.8、E=1，求两相短路电流。",
+ steps:[
+  {t:"序网络结果", r:"由正、负、零序网络求得 X1Σ=X2Σ=0.4、X0Σ=0.8。", uses:["n36"]},
+  {t:"两相短路电流", r:"\\(I_k^{(2)}=\\dfrac{\\sqrt{3}\\times1}{0.4+0.4}=2.165\\)", uses:["n35"]}
+ ]
+}
+},
+{
+id:"e24", source:"n37", target:"n38", type:"特例/推广",
+relation:"无时限电流速断保护就是三段式电流保护的第I段，是三段式整体中的一个具体环节。",
+order:"三段式配置中，I段用无时限速断整定公式，II、III段分别用各自公式。",
+example:{
+ diff:"★★",
+ question:"某线路AB末端最大短路电流Ik.Bmax=1.5kA、K¹rel=1.3，求三段式保护中I段的动作电流与动作时间。",
+ steps:[
+  {t:"确定段别", r:"I段即无时限电流速断保护。", uses:["n37"]},
+  {t:"整定", r:"\\(I^{I}_{op}=1.3\\times1.5=1.95\\ \\text{kA}\\)，\\(t^{I}=0\\ \\text{s}\\)", uses:["n38"]}
+ ]
+}
+},
+{
+id:"e25", source:"n38", target:"n39", type:"对偶/对照",
+relation:"I段（无时限速断）与III段（定时限过流）是“快而短”与“慢而远”的一对对照：I段靠躲短路电流、III段靠躲负荷电流整定。",
+order:"I段躲末端最大短路电流；III段躲最大负荷电流并除以返回系数。",
+example:{
+ diff:"★★",
+ question:"某线路Ik.Bmax=1.5kA、ILmax=300A、Kss=1.5、Kre=0.85、K¹rel=1.3、K³rel=1.2，分别求I段与III段动作电流。",
+ steps:[
+  {t:"I段", r:"\\(I^{I}_{op}=1.3\\times1.5=1.95\\ \\text{kA}\\)", uses:["n38"]},
+  {t:"III段", r:"\\(I^{III}_{op}=\\dfrac{1.2\\times1.5\\times300}{0.85}=635\\ \\text{A}\\)", uses:["n39"]}
+ ]
+}
+},
+{
+id:"e26", source:"n37", target:"n39", type:"特例/推广",
+relation:"定时限过电流保护是三段式电流保护的第III段，主要作后备保护，靠阶梯时限保证选择性。",
+order:"III段动作电流躲最大负荷电流，动作时间按阶梯原则逐级配合。",
+example:{
+ diff:"★★",
+ question:"某三段式保护线路末端负荷电流300A、Kss=1.5、Kre=0.85、K³rel=1.2，求III段动作电流，并说明其时限特点。",
+ steps:[
+  {t:"段别", r:"III段为定时限过电流保护（后备）。", uses:["n37"]},
+  {t:"动作电流", r:"\\(I^{III}_{op}=\\dfrac{1.2\\times1.5\\times300}{0.85}=635\\ \\text{A}\\)", uses:["n39"]},
+  {t:"时限", r:"按阶梯原则，离电源越近时限越长。"}
+ ]
+}
+},
+{
+id:"e27", source:"n39", target:"n40", type:"联立使用",
+relation:"定时限过电流保护的整定公式中要用到返回系数Kre，且动作后要校验灵敏系数Ksen，二者都是III段整定的关键参数。",
+order:"用Kre整定III段动作电流 → 用Ksen校验灵敏度。",
+example:{
+ diff:"★★★",
+ question:"某过电流保护动作电流Iop=635A，保护范围末端最小两相短路电流Ik.min=1000A，返回系数Kre=0.85（已用于整定）。校验其灵敏度。",
+ steps:[
+  {t:"整定用了Kre", r:"III段整定 \\(I^{III}_{op}=\\dfrac{K^{III}_{rel}K_{ss}I_{Lmax}}{K_{re}}\\)，其中Kre=0.85。", uses:["n39"]},
+  {t:"校验灵敏度", r:"\\(K_{sen}=\\dfrac{I_{k.min}}{I_{op}}=\\dfrac{1000}{635}=1.57\\)，满足要求（≥1.5）。", uses:["n40"]}
+ ]
+}
+},
+{
+id:"e28", source:"n41", target:"n40", type:"条件补充",
+relation:"“四性”中的灵敏性要求用灵敏系数Ksen来量化衡量，灵敏系数是灵敏性的指标。",
+order:"先按选择性、速动性确定保护配置，再用灵敏系数校验灵敏性。",
+example:{
+ diff:"★★",
+ question:"某过电流保护动作电流Iop=500A、范围末端最小短路电流Ik.min=1200A，问其灵敏性如何？",
+ steps:[
+  {t:"灵敏性要求", r:"四性要求保护对范围内故障有足够反应能力（灵敏性）。", uses:["n41"]},
+  {t:"灵敏系数", r:"\\(K_{sen}=1200/500=2.4\\)，灵敏性满足要求。", uses:["n40"]}
+ ]
+}
+},
+{
+id:"e29", source:"n42", target:"n43", type:"联立使用",
+relation:"断路器控制回路通常用展开接线图来绘制与阅读，二次接线图的分类为读懂控制回路提供图纸规范。",
+order:"先建立二次接线图分类概念，再据此阅读断路器控制回路展开图。",
+example:{
+ diff:"★",
+ question:"断路器控制回路图常用哪种二次接线图表示？展开接线图有何特点？",
+ steps:[
+  {t:"图类", r:"控制回路多用展开接线图表示，交流电流/电压回路、直流回路、信号回路分开画。", uses:["n42"]},
+  {t:"控制回路要求", r:"图中体现手动/自动跳合闸、防跳、位置信号、事故信号、熔断器监视等基本要求。", uses:["n43"]}
+ ]
+}
+},
+{
+id:"e30", source:"n21", target:"n28", type:"联立使用",
+relation:"线路电抗有名值（x0·l）需换算成标幺值才能并入短路等值网络，换算式为XL*=x0·l·Sd/Ud²。",
+order:"先算线路电抗有名值x0·l，再除以基准阻抗换算为标幺值。",
+example:{
+ diff:"★★",
+ question:"某110kV线路长50km、x0=0.4Ω/km，取Sd=100MVA、Ud=115kV，求线路电抗标幺值。",
+ steps:[
+  {t:"有名电抗", r:"\\(X=x_0l=0.4\\times50=20\\ \\Omega\\)", uses:["n21"]},
+  {t:"标幺值", r:"\\(X_{L*}=\\dfrac{X\\,S_d}{U_d^{2}}=\\dfrac{20\\times100}{115^{2}}=0.151\\)", uses:["n28"]}
+ ]
+}
+},
+{
+id:"e31", source:"n23", target:"n28", type:"联立使用",
+relation:"变压器短路电压百分值Uk%可直接换算成电抗标幺值XT*=Uk%/100·Sd/SN，用于短路等值网络。",
+order:"由变压器铭牌Uk%、SN，直接得电抗标幺值。",
+example:{
+ diff:"★★",
+ question:"某20MVA变压器Uk%=10.5，取Sd=100MVA，求其电抗标幺值。",
+ steps:[
+  {t:"变压器参数", r:"短路电压百分值Uk%=10.5（由短路试验测得）。", uses:["n23"]},
+  {t:"标幺值", r:"\\(X_{T*}=\\dfrac{10.5}{100}\\times\\dfrac{100}{20}=0.525\\)", uses:["n28"]}
+ ]
+}
+},
+{
+id:"e32", source:"n29", target:"n38", type:"联立使用",
+relation:"无时限电流速断整定需要先算线路末端最大短路电流Ik.Bmax，短路电流计算是继电保护整定的前提。",
+order:"先做短路计算求Ik.Bmax，再乘可靠系数得I段动作电流。",
+example:{
+ diff:"★★★",
+ question:"某线路末端最大运行方式三相短路电流Ik.Bmax=1.5kA，K¹rel=1.3，求无时限电流速断动作电流。",
+ steps:[
+  {t:"短路电流", r:"Ik.Bmax=1.5kA，由短路计算（无限大电源法）求得。", uses:["n29"]},
+  {t:"整定", r:"\\(I^{I}_{op}=1.3\\times1.5=1.95\\ \\text{kA}\\)", uses:["n38"]}
+ ]
+}
+},
+{
+id:"e33", source:"n02", target:"n09", type:"条件补充",
+relation:"接地方式决定单相接地电流大小，进而决定保护接地电阻的允许值（大接地2000/I、小接地250/I）。",
+order:"先判断系统接地方式，再按对应公式求接地电阻允许值。",
+example:{
+ diff:"★★",
+ question:"某大接地电流系统单相接地电流I=3000A，求接地电阻允许值；若换作小接地电流系统（仅高压设备）又如何？",
+ steps:[
+  {t:"大接地系统", r:"\\(R_E\\le2000/3000=0.67\\Omega\\)", uses:["n09"]},
+  {t:"小接地系统", r:"\\(R_E\\le250/3000=0.083\\Omega\\approx0.083\\Omega\\)（实际按不超过10Ω的一般要求取）。", uses:["n02"]},
+  {t:"说明", r:"接地方式（大/小接地）决定了用2000还是250。", uses:["n02"]}
+ ]
+}
+},
+{
+id:"e34", source:"n02", target:"n12", type:"特例/推广",
+relation:"IT、TT、TN是低压配电系统的三种接地型式，其中“电源中性点接地与否”与第一章的中性点接地方式一脉相承。",
+order:"先理解中性点接地方式（大/小接地），再对应到低压的IT/TT/TN分类。",
+example:{
+ diff:"★",
+ question:"IT、TT、TN三种接地方式中，电源中性点分别如何处理？",
+ steps:[
+  {t:"对照", r:"IT=中性点不接地/经高阻抗（对应小接地思想）；TT、TN=中性点直接接地（对应大接地思想）。", uses:["n02"]},
+  {t:"结论", r:"IT：电源中性点绝缘、设备外壳接地；TT：中性点接地、外壳接地；TN：中性点接地、外壳接零。", uses:["n12"]}
+ ]
+}
+},
+{
+id:"e35", source:"n09", target:"n12", type:"对偶/对照",
+relation:"高压系统的“保护接地”是设备外壳接地（对应IT/TT思路），低压系统则细分为IT/TT/TN三种型式，二者是同一安全原理在不同电压等级的体现。",
+order:"高压看接地电阻允许值；低压看接地型式（IT/TT/TN）。",
+example:{
+ diff:"★★",
+ question:"比较高压系统保护接地与低压系统TT接地方式在“降低外壳电压”上的思路。",
+ steps:[
+  {t:"高压", r:"通过限制接地电阻RE（如≤2000/I、≤10Ω）限制外壳接地电压。", uses:["n09"]},
+  {t:"低压TT", r:"同样靠外壳独立接地、限制RE来降低接触电压，但大容量设备因接地电流可能小于负荷电流而不适用。", uses:["n12"]}
+ ]
+}
+},
+{
+id:"e36", source:"n11", target:"n12", type:"特例/推广",
+relation:"保护接零（TN方式）就是三种接地型式中的TN类，是“保护接地的一种”，二者是包含关系。",
+order:"先建立IT/TT/TN分类，再重点掌握TN（保护接零）及其S/C/C-S细分。",
+example:{
+ diff:"★",
+ question:"为什么说“保护接零是保护接地的一种”？",
+ steps:[
+  {t:"分类", r:"保护接地分IT、TT、TN三种；其中TN即保护接零（设备外壳接零线）。", uses:["n12"]},
+  {t:"细分", r:"TN又分TN-S（N与PE分开）、TN-C（合并为PEN）、TN-C-S（先合后分）。", uses:["n11"]}
+ ]
+}
+},
+{
+id:"e37", source:"n07", target:"n08", type:"条件补充",
+relation:"电气主接线中隔离开关与断路器的操作顺序是主接线安全运行的硬性规定，断路器/隔离开关是主接线的基本元件。",
+order:"理解主接线中两者的功能定位，再按“无流操作”原则确定操作顺序。",
+example:{
+ diff:"★★",
+ question:"某单母线接线出线回路检修，写出由运行转检修的隔离开关与断路器操作顺序。",
+ steps:[
+  {t:"主接线元件", r:"单母线接线中，每条出线经断路器QF与母线侧、线路侧隔离开关QS连接。", uses:["n07"]},
+  {t:"操作顺序", r:"先断开断路器QF切断电流，再断开两侧隔离开关QS（无电流下操作），最后合接地刀闸。", uses:["n08"]}
+ ]
+}
+},
+{
+id:"e38", source:"n10", target:"n37", type:"条件补充",
+relation:"继电保护装置靠电流互感器、电压互感器获取被保护设备的电流、电压信号，互感器为保护提供输入。",
+order:"互感器把一次强电量变为二次弱电量→送入保护测量元件→逻辑判断→出口跳闸。",
+example:{
+ diff:"★",
+ question:"继电保护装置如何获取一次系统的电流、电压？互感器在此起什么作用？",
+ steps:[
+  {t:"互感器作用", r:"TA、TV把高电压大电流变为5A/1A、100V的二次量，供保护测量，并隔离一次高压。", uses:["n10"]},
+  {t:"保护构成", r:"保护装置经输入电路（互感器）→测量元件→逻辑元件→执行元件完成故障判别与跳闸。", uses:["n37"]}
+ ]
+}
+},
+{
+id:"e39", source:"n01", target:"n03", type:"联立使用",
+relation:"选定电压等级后，各设备额定电压按“额定电压规定”（1.05UN等）确定；而电压等级本身又按S∝U²、l∝U²关系初选。",
+order:"先按输送功率/距离初选电压等级UN，再确定发电机、变压器等设备额定电压。",
+example:{
+ diff:"★★",
+ question:"某负荷约5MW、距离约30km，试选电压等级，并确定一台末端降压变压器一次绕组额定电压。",
+ steps:[
+  {t:"选电压等级", r:"5MW、30km落在35kV档（2~10MW、20~50km），故选35kV。", uses:["n03"]},
+  {t:"设备额定电压", r:"末端降压变压器一次绕组取 \\(U_{1N}=U_N=35\\ \\text{kV}\\)。", uses:["n01"]}
+ ]
+}
+},
+{
+id:"e40", source:"n04", target:"n15", type:"条件补充",
+relation:"电压质量（电能质量指标之一）主要靠无功平衡维持，无功补偿是改善电压质量的重要手段。",
+order:"电压偏移超标时，通过无功补偿（并联电容器）就地补偿无功来抬高/稳定电压。",
+example:{
+ diff:"★★",
+ question:"某厂功率因数低导致线路电压损耗大、末端电压偏低。如何用无功补偿改善电压质量？",
+ steps:[
+  {t:"机理", r:"有功↔频率、无功↔电压；无功不足会使电压偏移增大（电压质量下降）。", uses:["n04"]},
+  {t:"措施", r:"加装并联电容器补偿无功，\\(Q_c=\\alpha P_{ca}(\\tan\\varphi_1-\\tan\\varphi_2)\\)，减小线路无功流动与电压损耗，改善电压。", uses:["n15"]}
+ ]
+}
+},
+{
+id:"e41", source:"n05", target:"n06", type:"条件补充",
+relation:"火电厂的运行特点（启停慢、最小技术出力限制）源于其能量转换过程与设备特性，决定了它在负荷曲线上承担基荷/腰荷。",
+order:"先掌握火电厂“化-热-机-电”转换过程，再理解其技术经济特点与负荷位置。",
+example:{
+ diff:"★",
+ question:"从火电厂能量转换与设备特点出发，说明它为什么不宜频繁启停、多承担基荷。",
+ steps:[
+  {t:"能量转换", r:"火电厂经锅炉（化学能→热能）、汽轮机（热能→机械能）、发电机（机械能→电能）三级转换，系统复杂。", uses:["n05"]},
+  {t:"运行特点", r:"启停技术复杂、耗能大（50MW机组冷态启动带满约6h）、负荷调节速度慢、有最小技术出力限制，故不宜频繁启停，多承担基荷。", uses:["n06"]}
+ ]
+}
+}
+]
+};
+
+/* ===================================================================
+ *  渲染引擎（勿改动，除非你想调整交互/样式）
+ * ===================================================================*/
+const APP = (function(){
+  const canvas = document.getElementById('graph');
+  const ctx = canvas.getContext('2d');
+  const panel = document.getElementById('panel');
+  const panelBody = document.getElementById('panel-body');
+  const panelTitle = document.getElementById('panel-title');
+  const searchBox = document.getElementById('search');
+  const chapFilter = document.getElementById('chapFilter');
+  const impFilter = document.getElementById('impFilter');
+  const viewbtn = document.getElementById('viewbtn');
+  const legendEl = document.getElementById('legend');
+  const counterEl = document.getElementById('counter');
+
+  // ---- 视图状态 ----
+  let view = 'force';            // force | tree
+  let selectedNode = null, selectedEdge = null, hoverNode = null, hoverEdge = null;
+  let matches = new Set();       // 搜索匹配节点
+  let visibleNodes = new Set(), visibleEdges = new Set();
+
+  // ---- 变换（缩放/平移）----
+  let T = {x:0, y:0, k:1};
+
+  // ---- 数据索引 ----
+  const nodeById = {}, edgeById = {};
+  DATA.nodes.forEach(n=>nodeById[n.id]=n);
+  DATA.edges.forEach(e=>edgeById[e.id]=e);
+
+  // ---- 节点图元 ----
+  function initNodes(){
+    const cw = canvas.clientWidth||1200, ch = canvas.clientHeight||800;
+    DATA.nodes.forEach((n,i)=>{
+      if(n._x===undefined){
+        // 确定性初始布局（黄金角螺旋），刷新稳定
+        const ang = i*2.399963229728653;
+        const r = 90 + Math.sqrt(i)*70;
+        n._x = cw/2 + r*Math.cos(ang);
+        n._y = ch/2 + r*Math.sin(ang);
+        n.vx=0; n.vy=0;
+      }
+    });
+  }
+
+  // ---- 布局 ----
+  function computeTreeLayout(){
+    const cw = canvas.clientWidth||1200, ch = canvas.clientHeight||800;
+    const chs = DATA.chapters;
+    const colW = cw / Math.max(chs.length,1);
+    chs.forEach((c,ci)=>{
+      const ns = DATA.nodes.filter(n=>n.chapter===c.id);
+      const colX = colW*(ci+0.5);
+      const top = 70, gap = Math.min(150, (ch-140)/Math.max(ns.length,1));
+      ns.forEach((n,ni)=>{
+        n._x = colX + (ni%2? 14: -14);
+        n._y = top + ni*gap;
+        n.vx=0;n.vy=0;
+      });
+    });
+  }
+
+  function forceLayout(iterations){
+    const nodes = DATA.nodes.filter(n=>visibleNodes.has(n.id));
+    const edges = DATA.edges.filter(e=>visibleEdges.has(e.id));
+    const W = canvas.clientWidth||1200, H = canvas.clientHeight||800;
+    const cx = W/2, cy = H/2;
+    const k_r = 40000, k_s = 0.06, k_c = 0.012;
+    for(let it=0; it<iterations; it++){
+      // 斥力
+      for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
+        const a=nodes[i], b=nodes[j];
+        let dx=a._x-b._x, dy=a._y-b._y;
+        let d2=dx*dx+dy*dy; if(d2<1)d2=1;
+        const d=Math.sqrt(d2);
+        const f=k_r/d2;
+        const fx=dx/d*f, fy=dy/d*f;
+        a.vx+=fx; a.vy+=fy; b.vx-=fx; b.vy-=fy;
+      }
+      // 弹簧
+      edges.forEach(e=>{
+        const a=nodeById[e.source], b=nodeById[e.target];
+        if(!visibleNodes.has(a.id)||!visibleNodes.has(b.id))return;
+        const dx=a._x-b._x, dy=a._y-b._y;
+        const d=Math.sqrt(dx*dx+dy*dy)||1;
+        const f=(d-170)*k_s;
+        const fx=dx/d*f, fy=dy/d*f;
+        a.vx-=fx; a.vy-=fy; b.vx+=fx; b.vy+=fy;
+      });
+      // 向心力
+      nodes.forEach(n=>{
+        n.vx += (cx-n._x)*k_c;
+        n.vy += (cy-n._y)*k_c;
+      });
+      // 积分
+      nodes.forEach(n=>{
+        n.vx*=0.85; n.vy*=0.85;
+        n._x+=n.vx; n._y+=n.vy;
+      });
+    }
+  }
+
+  function relayout(){
+    initNodes();
+    if(view==='force') forceLayout(600);
+    else computeTreeLayout();
+    fitView();
+    draw();
+  }
+
+  // ---- 可见性过滤 ----
+  function applyFilters(){
+    const ch = chapFilter.value, im = impFilter.value, q = searchBox.value.trim().toLowerCase();
+    matches = new Set();
+    visibleNodes = new Set(); visibleEdges = new Set();
+    DATA.nodes.forEach(n=>{
+      let ok = true;
+      if(ch!=='all' && n.chapter!==ch) ok=false;
+      if(im!=='all' && n.importance!==im) ok=false;
+      if(q){
+        const hay = (n.name + ' ' + (n.symbols||[]).map(s=>s.sym).join(' ') + ' ' + (n.chapter)).toLowerCase();
+        if(hay.includes(q)){ ok = ok && true; matches.add(n.id); }
+        else ok=false;
+      }
+      if(ok) visibleNodes.add(n.id);
+    });
+    DATA.edges.forEach(e=>{
+      if(visibleNodes.has(e.source) && visibleNodes.has(e.target)) visibleEdges.add(e.id);
+    });
+    if(view==='force') forceLayout(300); else computeTreeLayout();
+    if(!selectedNode && !selectedEdge) fitView();
+    draw();
+  }
+
+  // ---- 绘图 ----
+  function screen(p){ return [p._x*T.k+T.x, p._y*T.k+T.y]; }
+  function draw(){
+    const W = canvas.clientWidth, H = canvas.clientHeight;
+    const dpr = window.devicePixelRatio||1;
+    if(canvas.width !== W*dpr || canvas.height !== H*dpr){ canvas.width=W*dpr; canvas.height=H*dpr; }
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+    // 边
+    DATA.edges.forEach(e=>{
+      if(!visibleEdges.has(e.id)) return;
+      const a=nodeById[e.source], b=nodeById[e.target];
+      if(!visibleNodes.has(a.id)||!visibleNodes.has(b.id)) return;
+      const [x1,y1]=screen(a), [x2,y2]=screen(b);
+      const col = DATA.edgeTypes[e.type] || '#999';
+      const hl = (e===hoverEdge||e===selectedEdge);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = hl?4:1.6;
+      ctx.globalAlpha = hl?1:0.55;
+      ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+      ctx.globalAlpha = 1;
+      // 中间小圆点提示可点击
+      const mx=(x1+x2)/2, my=(y1+y2)/2;
+      ctx.fillStyle=col;
+      ctx.beginPath(); ctx.arc(mx,my,hl?5:3.2,0,Math.PI*2); ctx.fill();
+    });
+    // 节点
+    DATA.nodes.forEach(n=>{
+      if(!visibleNodes.has(n.id)) return;
+      const [x,y]=screen(n);
+      const chCol = DATA.chapterColor[n.chapter] || '#64748b';
+      const imp = n.importance;
+      const ring = {常考:'#dc2626',次常考:'#f59e0b',了解:'#cbd5e1'}[imp];
+      const hl = (n===hoverNode||n===selectedNode);
+      const r = 16 + (imp==='常考'?5: imp==='次常考'?2:0);
+      // 光晕(搜索匹配)
+      if(matches.has(n.id)){
+        ctx.shadowColor='#facc15'; ctx.shadowBlur=16;
+        ctx.fillStyle='rgba(250,204,21,.35)';
+        ctx.beginPath(); ctx.arc(x,y,r+8,0,Math.PI*2); ctx.fill();
+        ctx.shadowBlur=0;
+      }
+      if(hl){ ctx.shadowColor='#3b82f6'; ctx.shadowBlur=14; }
+      ctx.fillStyle = n._mastered ? '#16a34a' : chCol;
+      ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+      ctx.shadowBlur=0;
+      ctx.strokeStyle = ring; ctx.lineWidth = hl?4:2.5;
+      ctx.stroke();
+      // 掌握勾
+      if(n._mastered){
+        ctx.strokeStyle='#fff'; ctx.lineWidth=2.5;
+        ctx.beginPath(); ctx.moveTo(x-5,y); ctx.lineTo(x-1.5,y+4); ctx.lineTo(x+6,y-5); ctx.stroke();
+      }
+      // 名称
+      if(T.k>=0.55){
+        ctx.font = '12px "Microsoft YaHei",sans-serif';
+        ctx.textAlign='center'; ctx.textBaseline='top';
+        ctx.fillStyle='#111827';
+        ctx.fillText(n.name, x, y+r+4);
+      }
+    });
+    // 树状视图章节标题
+    if(view==='tree' && T.k>=0.4){
+      const chs = DATA.chapters;
+      const cw = (canvas.clientWidth||1200)/chs.length;
+      ctx.textAlign='center'; ctx.font='bold 13px "Microsoft YaHei",sans-serif';
+      chs.forEach((c,ci)=>{
+        const colX = cw*(ci+0.5)*T.k + T.x;
+        ctx.fillStyle='#9ca3af';
+        ctx.fillText(c.name, colX, 24);
+      });
+    }
+    updateCounter();
+  }
+
+  function updateCounter(){
+    let m=0; DATA.nodes.forEach(n=>{if(n._mastered)m++;});
+    counterEl.textContent = '已掌握 '+m+'/'+DATA.nodes.length+' · 节点'+DATA.nodes.length+' · 连线'+DATA.edges.length;
+  }
+
+  // ---- 命中检测 ----
+  function findNode(mx,my){
+    let best=null,bd=1e9;
+    DATA.nodes.forEach(n=>{
+      if(!visibleNodes.has(n.id)) return;
+      const [x,y]=screen(n);
+      const d=Math.hypot(x-mx,y-my);
+      if(d<26 && d<bd){bd=d;best=n;}
+    });
+    return best;
+  }
+  function findEdge(mx,my){
+    let best=null,bd=14;
+    DATA.edges.forEach(e=>{
+      if(!visibleEdges.has(e.id)) return;
+      const a=nodeById[e.source], b=nodeById[e.target];
+      const [x1,y1]=screen(a),[x2,y2]=screen(b);
+      const mx2=(x1+x2)/2, my2=(y1+y2)/2;
+      const d=Math.hypot(mx2-mx,my2-my);
+      if(d<bd){bd=d;best=e;}
+    });
+    return best;
+  }
+
+  // ---- 交互 ----
+  let dragNode=null, panning=false, last={x:0,y:0}, downPos=null, moved=false;
+  canvas.addEventListener('mousedown', e=>{
+    downPos={x:e.clientX,y:e.clientY}; moved=false;
+    const mx=e.offsetX, my=e.offsetY;
+    const n=findNode(mx,my);
+    if(n){ dragNode=n; canvas.classList.add('dragging'); return; }
+    const ed=findEdge(mx,my);
+    if(ed){ openEdge(ed.id); return; }
+    panning=true; last={x:e.clientX,y:e.clientY};
+  });
+  window.addEventListener('mousemove', e=>{
+    const rect=canvas.getBoundingClientRect();
+    const mx=e.clientX-rect.left, my=e.clientY-rect.top;
+    if(dragNode){
+      dragNode._x = (mx-T.x)/T.k; dragNode._y = (my-T.y)/T.k;
+      draw(); return;
+    }
+    if(panning){
+      T.x += e.clientX-last.x; T.y += e.clientY-last.y;
+      last={x:e.clientX,y:e.clientY}; draw(); return;
+    }
+    if(downPos && Math.hypot(e.clientX-downPos.x, e.clientY-downPos.y)>4) moved=true;
+    // hover
+    const hn=findNode(mx,my), he=findEdge(mx,my);
+    if(hn!==hoverNode || he!==hoverEdge){
+      hoverNode=hn; hoverEdge=he;
+      canvas.style.cursor = (hn||he)?'pointer':'grab';
+      draw();
+    }
+  });
+  window.addEventListener('mouseup', ()=>{
+    if(dragNode){ dragNode=null; canvas.classList.remove('dragging'); }
+    panning=false;
+  });
+  canvas.addEventListener('wheel', e=>{
+    e.preventDefault();
+    const rect=canvas.getBoundingClientRect();
+    const mx=e.clientX-rect.left, my=e.clientY-rect.top;
+    const factor = e.deltaY<0?1.12:1/1.12;
+    const nk = Math.min(3.5, Math.max(0.2, T.k*factor));
+    T.x = mx - (mx-T.x)*(nk/T.k);
+    T.y = my - (my-T.y)*(nk/T.k);
+    T.k = nk; draw();
+  }, {passive:false});
+  canvas.addEventListener('click', e=>{
+    if(moved){ return; }
+    const n=findNode(e.offsetX, e.offsetY);
+    if(n) openNode(n.id);
+  });
+  window.addEventListener('resize', ()=>{ relayout(); });
+
+  function fitView(){
+    const W=canvas.clientWidth||1200, H=canvas.clientHeight||800;
+    const vis = DATA.nodes.filter(n=>visibleNodes.has(n.id));
+    if(!vis.length){T={x:0,y:0,k:1};return;}
+    let minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;
+    vis.forEach(n=>{minx=Math.min(minx,n._x);miny=Math.min(miny,n._y);maxx=Math.max(maxx,n._x);maxy=Math.max(maxy,n._y);});
+    const w=maxx-minx+160, h=maxy-miny+160;
+    const k=Math.min(W/w, H/h, 1.4);
+    T.k=k; T.x=(W-(minx+maxx)/2*k); T.y=(H-(miny+maxy)/2*k);
+  }
+
+  // ---- 面板 ----
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function star(n){ return {常考:'★★★',次常考:'★★',了解:'★'}[n]||'★'; }
+  function chapterName(id){ const c=DATA.chapters.find(c=>c.id===id); return c?c.name:id; }
+
+  function openNode(id){
+    const n=nodeById[id]; if(!n) return;
+    selectedNode=n; selectedEdge=null;
+    panelTitle.textContent = n.name;
+    panelBody.innerHTML = renderNode(n);
+    panel.classList.add('open');
+    typeset(panelBody);
+  }
+  function openEdge(id){
+    const e=edgeById[id]; if(!e) return;
+    selectedEdge=e; selectedNode=null;
+    panelTitle.textContent = '连线：' + nodeById[e.source].name + ' ⇄ ' + nodeById[e.target].name;
+    panelBody.innerHTML = renderEdge(e);
+    panel.classList.add('open');
+    typeset(panelBody);
+  }
+  function closePanel(){ panel.classList.remove('open'); selectedNode=null; selectedEdge=null; draw(); }
+  function jump(id){ closePanel(); setTimeout(()=>openNode(id),60); draw(); }
+
+  function typeset(el){
+    if(window.MathJax && MathJax.typesetPromise){ MathJax.typesetPromise([el]).catch(()=>{}); }
+  }
+
+  function renderNode(n){
+    const imp = n.importance, stars = star(imp);
+    let h='';
+    h+='<div class="badges">';
+    h+='<span class="badge imp-'+imp+'">'+imp+' <span class="stars">'+stars+'</span></span>';
+    h+='<span class="badge">'+esc(chapterName(n.chapter))+'</span>';
+    h+='<span class="badge">题型：'+esc((n.questionType||[]).join('/'))+'</span>';
+    if(n.kind) h+='<span class="badge">'+esc(n.kind)+'</span>';
+    h+='</div>';
+    // 掌握
+    h+='<div class="master-row"><input type="checkbox" id="master-'+n.id+'" '+(n._mastered?'checked':'')+' onchange="APP.toggleMaster(\''+n.id+'\')"><label for="master-'+n.id+'">已掌握（存本地）</label></div>';
+    // 公式
+    const fs = n.formulas || (n.formula?[{label:'',tex:n.formula}]:[]);
+    if(fs.length){
+      h+='<div class="sec"><h3>公式</h3>';
+      fs.forEach(f=>{
+        h+='<div class="formula"><span class="flabel">'+esc(f.label||'')+'</span>\\('+f.tex+'\\)</div>';
+      });
+      h+='</div>';
+    }
+    // 符号表
+    if(n.symbols && n.symbols.length){
+      h+='<div class="sec"><h3>符号表</h3><table class="sym"><tr><th>符号</th><th>含义</th><th>单位</th><th>取值/范围</th></tr>';
+      n.symbols.forEach(s=>{
+        h+='<tr><td>\\('+s.sym+'\\)</td><td>'+esc(s.name)+'</td><td>'+esc(s.unit||'—')+'</td><td>'+esc(s.range||'—')+'</td></tr>';
+      });
+      h+='</table></div>';
+    }
+    // 成立条件
+    if(n.conditions && n.conditions.length){
+      h+='<div class="sec"><h3>成立条件 / 使用前提</h3><ul class="list">';
+      n.conditions.forEach(c=>h+='<li>'+c+'</li>');
+      h+='</ul></div>';
+    }
+    // 推导直觉
+    if(n.intuition && n.intuition.length){
+      h+='<div class="sec"><h3>推导直觉（大白话）</h3><ul class="list">';
+      n.intuition.forEach(c=>h+='<li>'+c+'</li>');
+      h+='</ul></div>';
+    }
+    // 易错点
+    if(n.pitfalls && n.pitfalls.length){
+      h+='<div class="sec"><h3>易错点</h3><ul class="list pit">';
+      n.pitfalls.forEach(c=>h+='<li>'+c+'</li>');
+      h+='</ul></div>';
+    }
+    if(n.mnemonic){
+      h+='<div class="sec"><div class="mne">🔑 记忆口诀：'+esc(n.mnemonic)+'</div></div>';
+    }
+    // 例题A
+    if(n.exampleA){
+      h+=exbox('例题 A（直给型）', n.exampleA);
+    }
+    // 例题B
+    if(n.exampleB){
+      h+='<div class="exbox"><div class="ex-title">例题 B（自测型）<span class="badge">难度 '+esc(n.exampleB.diff||'★')+'</span></div>';
+      h+='<div class="ex-q">'+n.exampleB.question+'</div>';
+      h+='<button class="ansbtn" onclick="var s=this.nextElementSibling;s.classList.toggle(\'show\');if(window.APP)APP.typesetNow(s)">显示答案与解析</button>';
+      h+='<div class="solution">'+solutionHTML(n.exampleB.solution)+'</div></div>';
+    }
+    return h;
+  }
+
+  function exbox(title, ex){
+    let h='<div class="exbox"><div class="ex-title">'+title+' <span class="badge">难度 '+esc(ex.diff||'★')+'</span></div>';
+    h+='<div class="ex-q">'+ex.question+'</div>';
+    (ex.steps||[]).forEach((s,i)=>{
+      h+='<div class="step"><b>'+esc(s.t||('第'+(i+1)+'步'))+'</b>　'+s.r+(s.why?'<div class="why">↳ '+s.why+'</div>':'')+'</div>';
+    });
+    h+='</div>';
+    return h;
+  }
+  function solutionHTML(sol){
+    if(Array.isArray(sol)){
+      let h='';
+      sol.forEach((s,i)=>{
+        h+='<div class="step"><b>'+esc(s.t||('第'+(i+1)+'步'))+'</b>　'+s.r+(s.why?'<div class="why">↳ '+s.why+'</div>':'')+'</div>';
+      });
+      return h;
+    }
+    return '<div class="step">'+String(sol)+'</div>';
+  }
+  function typesetNow(el){ typeset(el); }
+
+  function renderEdge(e){
+    const a=nodeById[e.source], b=nodeById[e.target];
+    const col = DATA.edgeTypes[e.type]||'#999';
+    let h='';
+    h+='<div class="badges">';
+    h+='<span class="badge"><span class="etyp" style="background:'+col+'"></span>'+esc(e.type)+'</span>';
+    h+='<span class="badge">'+esc(a.name)+' ⇄ '+esc(b.name)+'</span>';
+    h+='</div>';
+    h+='<div class="sec"><h3>两端公式</h3><div class="ex-q">';
+    h+='<a class="jump" onclick="APP.jump(\''+a.id+'\')">'+esc(a.name)+'</a> ⇄ <a class="jump" onclick="APP.jump(\''+b.id+'\')">'+esc(b.name)+'</a>';
+    h+='</div></div>';
+    h+='<div class="sec"><h3>为什么连</h3><div class="ex-q">'+e.relation+'</div></div>';
+    h+='<div class="sec"><h3>使用顺序与衔接点</h3><div class="ex-q">'+e.order+'</div></div>';
+    if(e.example){
+      h+='<div class="sec"><h3>综合例题（两公式联动）</h3>';
+      h+='<div class="exbox"><div class="ex-title">综合题 <span class="badge">难度 '+esc(e.example.diff||'★★')+'</span></div>';
+      h+='<div class="ex-q">'+e.example.question+'</div>';
+      (e.example.steps||[]).forEach((s,i)=>{
+        h+='<div class="step"><b>'+esc(s.t||('第'+(i+1)+'步'))+'</b>　'+s.r;
+        if(s.why) h+='<div class="why">↳ '+s.why+'</div>';
+        if(s.uses && s.uses.length){
+          h+='<div class="why">这一步用了：';
+          s.uses.forEach(u=>{ const un=nodeById[u]; if(un) h+='<a class="jump" onclick="APP.jump(\''+u+'\')">'+esc(un.name)+'</a> '; });
+          h+='</div>';
+        }
+        h+='</div>';
+      });
+      h+='</div></div>';
+    }
+    return h;
+  }
+
+  // ---- 掌握 ----
+  function loadMaster(){
+    let raw=null; try{ raw=localStorage.getItem('dsh_mastered'); }catch(e){}
+    const m = raw?JSON.parse(raw):{};
+    DATA.nodes.forEach(n=>{ n._mastered = !!m[n.id]; });
+  }
+  function toggleMaster(id){
+    const n=nodeById[id]; if(!n) return;
+    n._mastered = !n._mastered;
+    const m={}; DATA.nodes.forEach(x=>{if(x._mastered)m[x.id]=true;});
+    try{ localStorage.setItem('dsh_mastered', JSON.stringify(m)); }catch(e){}
+    draw();
+  }
+  function resetMaster(){
+    DATA.nodes.forEach(n=>n._mastered=false);
+    try{ localStorage.removeItem('dsh_mastered'); }catch(e){}
+    draw();
+  }
+
+  // ---- 视图切换 ----
+  function toggleView(){
+    view = view==='force' ? 'tree' : 'force';
+    viewbtn.textContent = view==='force' ? '力导向视图' : '树状视图(按章节分层)';
+    viewbtn.classList.add('active');
+    relayout();
+  }
+
+  // ---- 键盘 ----
+  window.addEventListener('keydown', e=>{ if(e.key==='Escape') closePanel(); });
+
+  // ---- 初始化 ----
+  function init(){
+    // 章节下拉
+    DATA.chapters.forEach(c=>{
+      const o=document.createElement('option'); o.value=c.id; o.textContent=c.name; chapFilter.appendChild(o);
+    });
+    // 图例
+    Object.keys(DATA.edgeTypes).forEach(t=>{
+      legendEl.insertAdjacentHTML('beforeend','<span class="li"><span class="dot" style="background:'+DATA.edgeTypes[t]+'"></span>'+t+'</span>');
+    });
+    loadMaster();
+    initNodes();
+    applyFilters();
+    searchBox.addEventListener('input', applyFilters);
+    chapFilter.addEventListener('change', applyFilters);
+    impFilter.addEventListener('change', applyFilters);
+    draw();
+  }
+
+  function typesetOpen(){ if(panel.classList.contains('open')) typeset(panelBody); }
+
+  init();
+
+  return {
+    openNode, openEdge, closePanel, jump, toggleMaster, resetMaster, toggleView,
+    typesetNow: typesetNow,
+    _typesetOpen: typesetOpen,
+    _draw: draw
+  };
+})();
+
+window.addEventListener('load', ()=>{ if(APP._draw) APP._draw(); });
+
+// MathJax 异步加载完成后，若面板已打开则重新排版（否则显示公式源码，仍可读）
+(function(){
+  let tries = 0;
+  const poll = setInterval(function(){
+    tries++;
+    if(window.MathJax && MathJax.typesetPromise){
+      if(APP._typesetOpen) APP._typesetOpen();
+      clearInterval(poll);
+    } else if(tries > 60){
+      clearInterval(poll);
+    }
+  }, 1000);
+})();
+</script>
+</body>
+</html>
